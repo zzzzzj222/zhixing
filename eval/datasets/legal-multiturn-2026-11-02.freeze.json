@@ -1,0 +1,128 @@
+{
+  "frozen_at": "2026-11-02T00:31:04.942005+08:00",
+  "inputs": {
+    "dataset": "eval\\datasets\\legal-multiturn-2026-11-02.json",
+    "dataset_sha256": "5568132d87a94904c592ccab87ad413ae62bab96e64cdfb526aecc1a0b76d6c5",
+    "code_sha256": {
+      "scripts\\evaluate_conversations.py": "c4ee4c841162b280799be173c968dcdf4edf303b8a228f6309125c4c2ed53fc8",
+      "scripts\\evaluate_holdout.py": "58e9f3015f35835a365df53325000005933f966a0b34f0d14bc10c66295b0de6",
+      "src\\knowledge_qa\\__init__.py": "deb5fffcda8ac11b568ab5ada93256420b6ae16c579be10d37eba72eb76dbe95",
+      "src\\knowledge_qa\\api\\__init__.py": "3217dbbad47576d920c69fd6c248c14485dd0a0343b88b2730781158ebff0ebf",
+      "src\\knowledge_qa\\api\\router.py": "3ea2f99682fda27d03f00eb73ec58abe75957c5881998608dbe07f8a25919af3",
+      "src\\knowledge_qa\\api\\routes\\__init__.py": "429f3ce495f045ee94e8ea65d117ac00dde70d5898b80443427a2b29b45cb89c",
+      "src\\knowledge_qa\\api\\routes\\ask.py": "5e2817a3a2a713fdc612978296b2abae7d4985854494dc369dfd3af41adf1553",
+      "src\\knowledge_qa\\api\\routes\\documents.py": "38048e605d848c4f4cf9e6cb64fc7be02511bae87f214cd3ca1c8de3e6a172f4",
+      "src\\knowledge_qa\\api\\routes\\health.py": "efc881092d3f1b8b8e62adcaacbaa7c747e7af78ce3c588cf818474b5af5f2c6",
+      "src\\knowledge_qa\\core\\__init__.py": "9d716ad6b6217b5f72494fab2cb5a42599bba0fa4350fc044bb27749d8811e3e",
+      "src\\knowledge_qa\\core\\settings.py": "11e56a82e7d23b90ec3db40a49ca71bfd305bb89744dbaa561eaa831149ce925",
+      "src\\knowledge_qa\\ingestion\\__init__.py": "2f51d311a4eb220323e17402d3d60769d9f1c2b29344c8996c4b2705e1d7457d",
+      "src\\knowledge_qa\\ingestion\\chunking.py": "04befb3fa94bfb2c3c6d6074dc421dd8525941c4dd6d45318d724f35a5e3e33c",
+      "src\\knowledge_qa\\ingestion\\parsers\\__init__.py": "21c5238d5d8b6465324bb9bcd36bf3506d56eda2ee286ec323a5b33c7b0adc76",
+      "src\\knowledge_qa\\ingestion\\parsers\\documents.py": "271cb264ac02c65e6973898d81b4abeb7329560c867749762a4581a838590e48",
+      "src\\knowledge_qa\\ingestion\\service.py": "392455e2dd9790576fdbec266dc138d5c7b07d388256fe75d506df9616e2f389",
+      "src\\knowledge_qa\\main.py": "758de5ab37846c9d48f31db941e1205d8b7edbe83b5408e39658f865e0b79489",
+      "src\\knowledge_qa\\observability\\__init__.py": "3c93543d25a2b4b0daf71436d4ca58d16256e506dbfd256c59ba97129ee02324",
+      "src\\knowledge_qa\\qa\\__init__.py": "56f5603f2a7f90b07d0fa43d7bdf901fafca873247cf65c48f417652e3f243f5",
+      "src\\knowledge_qa\\qa\\conversation.py": "9b191a809a85d171cabb6430872e7f256210b542e4e651e5c50c0a519f7c4d3e",
+      "src\\knowledge_qa\\qa\\prompts\\__init__.py": "76055c06f0437acf260219331ba6830340cc57eca94379880447ab747ec4f9e6",
+      "src\\knowledge_qa\\qa\\prompts\\context.py": "ee622aeb1d9dbbd1e2403682ff2ae8f00332d166e0a1f38e98ca1e604f6541ab",
+      "src\\knowledge_qa\\qa\\prompts\\retrieval.py": "b17431216c881490c19e9ed150ca428210a6d236b245614beeaa490211545f57",
+      "src\\knowledge_qa\\qa\\prompts\\system.py": "895656d96888d139bd14cf6a8114649bec746f143c64bef353069cce0034633c",
+      "src\\knowledge_qa\\qa\\providers\\__init__.py": "1adf0216fc19ada05f926d6e935e7cc708f995d621a3a249717f7d1edd5d70bf",
+      "src\\knowledge_qa\\qa\\providers\\deepseek.py": "e126596c06e20c90fee028fc5ab0d483fded983357369bfc6227d17364d1456d",
+      "src\\knowledge_qa\\qa\\service.py": "e18f3af4fbd0a75b3fab45a7abcfcff66e6c3682b41da6a54ee31a80c66bbb94",
+      "src\\knowledge_qa\\retrieval\\__init__.py": "9bbbc1212e11eef85ddc5b9d61337980b9aec1830a3f68ee9b05041849828f37",
+      "src\\knowledge_qa\\retrieval\\bm25.py": "e404a2facf2d7af4d60b507beef3d8e3287e141c7fe2895907b1e1764f92da35",
+      "src\\knowledge_qa\\retrieval\\embeddings\\__init__.py": "77621c3372bd0abb61e9e9a08c4d2cf0466397ac8fe5eae2bac3adcf828dd162",
+      "src\\knowledge_qa\\retrieval\\embeddings\\ollama.py": "48a3973e221feabd641bb2c6bb1fecb8ae4f26fd106920881cd947f704124df5",
+      "src\\knowledge_qa\\retrieval\\rerankers\\__init__.py": "90024d7cdb6eb3e98140237c159fb59f61baa840daf8e44e3499e8c88706dd06",
+      "src\\knowledge_qa\\retrieval\\reranking.py": "27ff2618b7237bab93e07d30a0bd0ad7a637dd9f9855d8eb4af322499ec7a14b",
+      "src\\knowledge_qa\\retrieval\\service.py": "7646bdfe9be821141e60785ff43dd016241d9440d1c9500198a0f99adacdf9c1",
+      "src\\knowledge_qa\\schemas\\__init__.py": "bcc1d5568ac160f08c8396a7883741e4caf1598322403c4627e649038d2a8d82",
+      "src\\knowledge_qa\\schemas\\conversation.py": "6b4961715ee60713afb1f4e846f2acda5caf90dd58f0b9f9eb629138f2a9d6f0",
+      "src\\knowledge_qa\\schemas\\rag.py": "a3cd44993227c3025a8ab919a0dbc3d1d7029d4e0bc7a03adfc8cd3b63841921",
+      "src\\knowledge_qa\\security\\__init__.py": "366c8c1f6da8454a93c0f0a7d6d2f4292564dd398c6bbee1c86397cc402c156e",
+      "src\\knowledge_qa\\storage\\__init__.py": "4bebbbee4005ee120de73c4e8119f5acff4fd70d67366e1167d044eadb4b0ebf",
+      "src\\knowledge_qa\\storage\\files\\__init__.py": "f547bd7efafae8704b06aeeeb50b29239a91d9e99d6a5646409ee8846e7c2f07",
+      "src\\knowledge_qa\\storage\\files\\local.py": "3e3e75c4c2441187e7ba051af14c08d0fc0a0e88052acd9e7ba29c43f41677e2",
+      "src\\knowledge_qa\\storage\\metadata\\__init__.py": "3d03813eba98798ff469600b4001e56c58711a9147b6c3ab71b2bc22146b0aeb",
+      "src\\knowledge_qa\\storage\\metadata\\sqlite.py": "be1c9a4398fc975c3bb381789ecc45b0cc91630531c14fcacaa2cb4fe28b9d0a",
+      "src\\knowledge_qa\\storage\\vectors\\__init__.py": "8db4acf6155e5f2a4d588b0448f1788775d086531ec39d78d0bfaed69a465632",
+      "src\\knowledge_qa\\storage\\vectors\\chroma.py": "917a9fca5635b92fad59d2c59ed668e65837c2ea62df59e4b1a43dfb48583799",
+      "src\\knowledge_qa\\workers\\__init__.py": "f931fbe839f98b749a21b36853fb71c6e37f239229938b81242fbe761a7b60d4"
+    },
+    "settings": {
+      "deepseek_model": "deepseek-flash",
+      "deepseek_base_url": "https://api.deepseek.com",
+      "embedding_model": "qwen3-embedding:0.6b",
+      "ollama_base_url": "http://127.0.0.1:11434",
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "min_similarity": 0.47,
+      "reranker_model": "Xenova/bge-reranker-base",
+      "retrieval_candidate_k": 20
+    },
+    "top_k": 5
+  },
+  "live_catalog": [
+    {
+      "document_id": "d5b6ecc8884689ab8b20f75816656680a41b48b0992ccea0cc9abcce55568386",
+      "filename": "差旅报销制度.docx",
+      "chunks": 50
+    },
+    {
+      "document_id": "52440fe77126d400398f79633073280d9f5d0da425fe2efabffc0ca6c2285772",
+      "filename": "新员工资料指引.txt",
+      "chunks": 1
+    },
+    {
+      "document_id": "8ff69546b6d8d5f80051134e740100978a865d8c9654c2fd00e3b8d7b36c2113",
+      "filename": "模拟支持响应.pdf",
+      "chunks": 2
+    },
+    {
+      "document_id": "3c421807d36d8ae4d9fe64a378c3d87a38a73b200702501048285a9402d58829",
+      "filename": "设备申领制度.docx",
+      "chunks": 38
+    },
+    {
+      "document_id": "ddbb7e3a96463550645421ce740026ab69141d8b7e2190a1b9fb0c4f2bd90295",
+      "filename": "费用报销办理流程.docx",
+      "chunks": 16
+    },
+    {
+      "document_id": "3f80886ad599a8aa2799232f67b278e9513b1ceaaf7f4c6d13d197f8afa24af1",
+      "filename": "中华人民共和国劳动法（2018年修正）.docx",
+      "chunks": 23
+    },
+    {
+      "document_id": "cedcd4789763a3c1c0ac41f336f788df97ed0aa45c02b59e8af305ccacaefc02",
+      "filename": "中华人民共和国政府采购法（2014年修正）.docx",
+      "chunks": 200
+    },
+    {
+      "document_id": "f2f51ce58e83e81c18c8a48f449918b2f2e5513a15621531d35ea7c4511134c7",
+      "filename": "中华人民共和国档案法（2020年修订）.docx",
+      "chunks": 17
+    },
+    {
+      "document_id": "cdbd8092d71e652de7817c759984575d99efd4a214bb729553b0156547ae351f",
+      "filename": "中华人民共和国个人信息保护法（2021年）.docx",
+      "chunks": 24
+    },
+    {
+      "document_id": "69a2884dfb580c987a474a9141b71a24fec8a97bc662cf5ac5b26fc50e5e92f9",
+      "filename": "中华人民共和国数据安全法（2021年）.docx",
+      "chunks": 16
+    }
+  ],
+  "indexed_chunks_sha256": "2e50168e1d2b32349581167b8c196c64b294b959d8540b785875466b81cba728",
+  "source_sha256": {
+    "中华人民共和国劳动法（2018年修正）.docx": "a5737bfa2ed32641003212ff58b4af73254cf08708fd0259bda7227628927f14",
+    "中华人民共和国政府采购法（2014年修正）.docx": "0f6fc5c0b2644ebe36906c9e992618a3187dcbe595280f4b1cb354a056f30770",
+    "中华人民共和国档案法（2020年修订）.docx": "b5f1e707b976ce3141f5a274be5053928f9620118a33f34e42bcc8e701074764",
+    "中华人民共和国个人信息保护法（2021年）.docx": "1b345f94803c2615f7efef7373c483f2ae568a054cb01f4a33f2591db4e8f622",
+    "中华人民共和国数据安全法（2021年）.docx": "4a7153cebaf7c2fabc3da13b97a7064e6fee1461af1573387b70501a6cfc04dd"
+  },
+  "runtime_note": "配置指纹来自本地Settings；后台进程实际加载值未独立探测。仅HTTP可见响应/引用/会话，不声称有服务器内部规划或完整召回追踪。"
+}

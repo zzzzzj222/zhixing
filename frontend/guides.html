@@ -1,0 +1,59 @@
+<section id="guides" class="office-page" aria-labelledby="guide-title" hidden>
+  <div class="split">
+    <div class="panel stack">
+      <h1 id="guide-title">办事助手</h1>
+      <p class="hint">依据内置模拟制度生成指引。只在本机处理，不会发起审批。</p>
+      <form id="guide-form" class="stack" hidden>
+        <div>
+          <label for="guide-scenario">办理事项</label>
+          <select id="guide-scenario" aria-describedby="guide-description"></select>
+          <p id="guide-description" class="hint"></p>
+        </div>
+        <div id="guide-fields" class="stack"></div>
+        <div class="row">
+          <button id="guide-submit" type="submit" class="primary">生成指引</button>
+          <button id="guide-example" type="button" class="text-button">填入示例</button>
+          <button id="guide-clear" type="button" class="text-button">清空</button>
+        </div>
+      </form>
+      <p class="status" id="guide-status" role="status"></p>
+      <button id="guide-retry" type="button" class="secondary" hidden>重新加载事项</button>
+    </div>
+    <div class="panel stack" id="guide-output" aria-busy="false">
+      <h2 id="guide-heading" tabindex="-1">办理指引</h2>
+      <p id="guide-summary">填写办理条件后，可查看所需材料、办理步骤和申请草稿。</p>
+      <div id="guide-result" class="stack" hidden>
+        <section id="guide-approval" hidden>
+          <h3>审批路径</h3>
+          <ol id="guide-approvers"></ol>
+        </section>
+        <section>
+          <div class="row">
+            <h3>材料清单</h3>
+            <span id="guide-progress" class="hint" aria-live="polite"></span>
+          </div>
+          <div id="guide-materials"></div>
+        </section>
+        <section id="guide-step-section">
+          <h3>办理步骤</h3>
+          <ol id="guide-steps"></ol>
+        </section>
+        <section>
+          <h3>注意事项</h3>
+          <ul id="guide-notes"></ul>
+        </section>
+        <div id="guide-evidence"></div>
+        <div>
+          <label for="guide-draft">申请草稿</label>
+          <textarea id="guide-draft" rows="7" maxlength="4000" aria-describedby="guide-handoff"></textarea>
+          <p id="guide-handoff" class="hint">可在此补全草稿。转到服务台后，确认提交才会创建工单。</p>
+          <div class="row">
+            <button type="button" id="guide-ticket" class="primary">转为工单草稿</button>
+            <button type="button" id="guide-copy" class="secondary">复制草稿</button>
+          </div>
+          <p id="guide-draft-status" class="status" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,657 @@
+[
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "plan",
+    "state": "running",
+    "elapsed": 0,
+    "usage": {
+      "tokens": 0,
+      "estimated": 0,
+      "calls": 0,
+      "limited": false,
+      "peak": 0
+    },
+    "input": "按区域对比销售额和毛利率，排查异常并生成报告。"
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "plan",
+    "state": "done",
+    "elapsed": 784,
+    "usage": {
+      "tokens": 462,
+      "estimated": 0,
+      "calls": 1,
+      "limited": false,
+      "peak": 0
+    },
+    "engine": "deepseek-flash",
+    "notice": "",
+    "choice": {
+      "业务": "经营分析"
+    },
+    "tokens": 462,
+    "called": true,
+    "agent": "plan",
+    "summary": "经营分析 · 6 个智能体，销售额分析、毛利率分析、异常分析、报告生成",
+    "tool": "规划与依赖校验",
+    "roles": [
+      "销售额分析",
+      "毛利率分析",
+      "异常分析",
+      "报告生成"
+    ],
+    "route": "经营分析",
+    "graph": {
+      "nodes": [
+        {
+          "id": "left",
+          "agent": "metric",
+          "name": "销售额分析",
+          "tool": "本机订单聚合",
+          "params": {
+            "metric": "销售额"
+          },
+          "depends_on": []
+        },
+        {
+          "id": "right",
+          "agent": "metric",
+          "name": "毛利率分析",
+          "tool": "本机订单聚合",
+          "params": {
+            "metric": "毛利率"
+          },
+          "depends_on": []
+        },
+        {
+          "id": "risk",
+          "agent": "risk",
+          "name": "异常分析",
+          "tool": "同口径分组比较",
+          "params": {},
+          "depends_on": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "id": "report",
+          "agent": "report",
+          "name": "报告生成",
+          "tool": "汇总已验证指标",
+          "params": {},
+          "depends_on": [
+            "left",
+            "right",
+            "risk"
+          ]
+        },
+        {
+          "id": "review",
+          "agent": "review",
+          "name": "交叉复核",
+          "tool": "一致性检查和行动建议",
+          "params": {},
+          "depends_on": [
+            "left",
+            "right",
+            "risk",
+            "report"
+          ]
+        }
+      ],
+      "version": 1,
+      "source": "DeepSeek",
+      "reason": "模型选择角色和依赖，已通过本机校验。",
+      "changes": [],
+      "count": 6,
+      "depth": 4,
+      "limits": {
+        "nodes": 8,
+        "parallel": 4,
+        "depth": 5,
+        "replans": 2,
+        "node_timeout": 40.0,
+        "timeout": 120.0,
+        "tokens": 16000
+      },
+      "handoff": true
+    },
+    "duration": 784
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "left",
+    "state": "running",
+    "elapsed": 784,
+    "usage": {
+      "tokens": 462,
+      "estimated": 0,
+      "calls": 1,
+      "limited": false,
+      "peak": 0
+    },
+    "agent": "metric",
+    "input": "按区域对比销售额和毛利率，排查异常并生成报告。",
+    "plan_version": 1
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "right",
+    "state": "running",
+    "elapsed": 784,
+    "usage": {
+      "tokens": 462,
+      "estimated": 0,
+      "calls": 1,
+      "limited": false,
+      "peak": 1
+    },
+    "agent": "metric",
+    "input": "按区域对比销售额和毛利率，排查异常并生成报告。",
+    "plan_version": 1
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "right",
+    "state": "done",
+    "elapsed": 1235,
+    "usage": {
+      "tokens": 750,
+      "estimated": 0,
+      "calls": 3,
+      "limited": false,
+      "peak": 2
+    },
+    "engine": "deepseek-flash",
+    "notice": "",
+    "choice": {
+      "指标": "毛利率",
+      "分组": "区域",
+      "重点": "低值组"
+    },
+    "tokens": 144,
+    "called": true,
+    "agent": "metric",
+    "signature": null,
+    "plan_version": 1,
+    "tool": "订单聚合 · 按区域统计毛利率",
+    "summary": "96 笔订单的毛利率为 29.95%。按区域比较，华南最高，为 31.05%。",
+    "data": {
+      "summary": "96 笔订单的毛利率为 29.95%。按区域比较，华南最高，为 31.05%。",
+      "metric": "毛利率",
+      "unit": "%",
+      "total": 29.95,
+      "group_by": "区域",
+      "groups": [
+        {
+          "label": "华南",
+          "value": 31.05,
+          "count": 19
+        },
+        {
+          "label": "华北",
+          "value": 30.51,
+          "count": 22
+        },
+        {
+          "label": "西南",
+          "value": 29.91,
+          "count": 17
+        },
+        {
+          "label": "华东",
+          "value": 29.09,
+          "count": 38
+        }
+      ],
+      "formula": "（销售额合计 − 成本合计）÷ 销售额合计 × 100%",
+      "filters": [],
+      "count": 96,
+      "context": {
+        "dataset": "a97a4182837de813be0d304fb196338f9d519da11ef2ab151471c3e9dc6970af",
+        "metric": "毛利率",
+        "group_by": "区域",
+        "region": null,
+        "department": null,
+        "period": null
+      },
+      "engine": "local",
+      "sample": true,
+      "focus": [
+        "华东"
+      ]
+    },
+    "duration": 451
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "left",
+    "state": "done",
+    "elapsed": 1235,
+    "usage": {
+      "tokens": 750,
+      "estimated": 0,
+      "calls": 3,
+      "limited": false,
+      "peak": 2
+    },
+    "engine": "deepseek-flash",
+    "notice": "",
+    "choice": {
+      "指标": "销售额",
+      "分组": "区域",
+      "重点": "高值组"
+    },
+    "tokens": 144,
+    "called": true,
+    "agent": "metric",
+    "signature": null,
+    "plan_version": 1,
+    "tool": "订单聚合 · 按区域统计销售额",
+    "summary": "96 笔订单的销售额为 1,357,560 元。按区域比较，华东最高，为 551,350 元。",
+    "data": {
+      "summary": "96 笔订单的销售额为 1,357,560 元。按区域比较，华东最高，为 551,350 元。",
+      "metric": "销售额",
+      "unit": "元",
+      "total": 1357560.0,
+      "group_by": "区域",
+      "groups": [
+        {
+          "label": "华东",
+          "value": 551350.0,
+          "count": 38
+        },
+        {
+          "label": "华南",
+          "value": 295400.0,
+          "count": 19
+        },
+        {
+          "label": "华北",
+          "value": 285930.0,
+          "count": 22
+        },
+        {
+          "label": "西南",
+          "value": 224880.0,
+          "count": 17
+        }
+      ],
+      "formula": "销售额合计（元）",
+      "filters": [],
+      "count": 96,
+      "context": {
+        "dataset": "a97a4182837de813be0d304fb196338f9d519da11ef2ab151471c3e9dc6970af",
+        "metric": "销售额",
+        "group_by": "区域",
+        "region": null,
+        "department": null,
+        "period": null
+      },
+      "engine": "local",
+      "sample": true,
+      "focus": [
+        "华东"
+      ]
+    },
+    "duration": 451
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "risk",
+    "state": "running",
+    "elapsed": 1235,
+    "usage": {
+      "tokens": 750,
+      "estimated": 0,
+      "calls": 3,
+      "limited": false,
+      "peak": 2
+    },
+    "agent": "risk",
+    "input": "96 笔订单的销售额为 1,357,560 元。按区域比较，华东最高，为 551,350 元。\n96 笔订单的毛利率为 29.95%。按区域比较，华南最高，为 31.05%。",
+    "plan_version": 1
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "risk",
+    "state": "done",
+    "elapsed": 1236,
+    "usage": {
+      "tokens": 750,
+      "estimated": 0,
+      "calls": 3,
+      "limited": false,
+      "peak": 2
+    },
+    "engine": "本机工具",
+    "notice": "",
+    "choice": {},
+    "tokens": 0,
+    "called": false,
+    "agent": "risk",
+    "signature": null,
+    "plan_version": 1,
+    "tool": "分组与基准对照",
+    "summary": "总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。",
+    "data": {
+      "baseline": 29.95,
+      "metric_name": "毛利率",
+      "flag_count": 2,
+      "high": false,
+      "dimension": "区域",
+      "candidates": [
+        {
+          "label": "华东",
+          "value": 29.09,
+          "count": 38
+        },
+        {
+          "label": "西南",
+          "value": 29.91,
+          "count": 17
+        }
+      ]
+    },
+    "duration": 1
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "replan",
+    "state": "running",
+    "elapsed": 1236,
+    "usage": {
+      "tokens": 750,
+      "estimated": 0,
+      "calls": 3,
+      "limited": false,
+      "peak": 2
+    },
+    "input": "总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。",
+    "trigger": "risk"
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "replan",
+    "state": "done",
+    "elapsed": 1698,
+    "usage": {
+      "tokens": 875,
+      "estimated": 0,
+      "calls": 4,
+      "limited": false,
+      "peak": 2
+    },
+    "engine": "deepseek-flash",
+    "notice": "",
+    "choice": {
+      "追加": "成本核对"
+    },
+    "tokens": 125,
+    "called": true,
+    "summary": "毛利率有 2 组偏离基准，增加成本核对。",
+    "trigger": "risk",
+    "tool": "检查额度和只读权限",
+    "graph": {
+      "nodes": [
+        {
+          "id": "left",
+          "agent": "metric",
+          "name": "销售额分析",
+          "tool": "本机订单聚合",
+          "params": {
+            "metric": "销售额"
+          },
+          "depends_on": []
+        },
+        {
+          "id": "right",
+          "agent": "metric",
+          "name": "毛利率分析",
+          "tool": "本机订单聚合",
+          "params": {
+            "metric": "毛利率"
+          },
+          "depends_on": []
+        },
+        {
+          "id": "risk",
+          "agent": "risk",
+          "name": "异常分析",
+          "tool": "同口径分组比较",
+          "params": {},
+          "depends_on": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "id": "cost_check",
+          "agent": "cost_check",
+          "name": "成本核对",
+          "tool": "核对成本与收入",
+          "params": {},
+          "depends_on": [
+            "risk"
+          ]
+        },
+        {
+          "id": "report",
+          "agent": "report",
+          "name": "报告生成",
+          "tool": "汇总已验证指标",
+          "params": {},
+          "depends_on": [
+            "left",
+            "right",
+            "risk",
+            "cost_check"
+          ]
+        },
+        {
+          "id": "review",
+          "agent": "review",
+          "name": "交叉复核",
+          "tool": "一致性检查和行动建议",
+          "params": {},
+          "depends_on": [
+            "left",
+            "right",
+            "risk",
+            "report"
+          ]
+        }
+      ],
+      "version": 2,
+      "source": "DeepSeek",
+      "reason": "模型选择角色和依赖，已通过本机校验。",
+      "changes": [
+        {
+          "version": 2,
+          "added": [
+            "cost_check"
+          ],
+          "reason": "毛利率有 2 组偏离基准，增加成本核对。",
+          "trigger": "risk"
+        }
+      ],
+      "count": 7,
+      "depth": 5,
+      "limits": {
+        "nodes": 8,
+        "parallel": 4,
+        "depth": 5,
+        "replans": 2,
+        "node_timeout": 40.0,
+        "timeout": 120.0,
+        "tokens": 16000
+      },
+      "handoff": true
+    },
+    "duration": 462
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "cost_check",
+    "state": "running",
+    "elapsed": 1698,
+    "usage": {
+      "tokens": 875,
+      "estimated": 0,
+      "calls": 4,
+      "limited": false,
+      "peak": 2
+    },
+    "agent": "cost_check",
+    "input": "总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。",
+    "plan_version": 2
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "cost_check",
+    "state": "done",
+    "elapsed": 1698,
+    "usage": {
+      "tokens": 875,
+      "estimated": 0,
+      "calls": 4,
+      "limited": false,
+      "peak": 2
+    },
+    "engine": "本机工具",
+    "notice": "",
+    "choice": {},
+    "tokens": 0,
+    "called": false,
+    "agent": "cost_check",
+    "signature": null,
+    "plan_version": 2,
+    "tool": "差异最大的 2 组 · 本机复算",
+    "summary": "复算 55 笔，收入 776,230.00 元，成本 548,607.00 元，毛利 227,623.00 元。",
+    "data": {
+      "sales": 776230.0,
+      "cost": 548607.0,
+      "profit": 227623.0,
+      "count": 55
+    },
+    "duration": 0
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "report",
+    "state": "running",
+    "elapsed": 1698,
+    "usage": {
+      "tokens": 875,
+      "estimated": 0,
+      "calls": 4,
+      "limited": false,
+      "peak": 2
+    },
+    "agent": "report",
+    "input": "96 笔订单的销售额为 1,357,560 元。按区域比较，华东最高，为 551,350 元。\n96 笔订单的毛利率为 29.95%。按区域比较，华南最高，为 31.05%。\n总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。\n复算 55 笔，收入 776,230.00 元，成本 548,607.00 元，毛利 227,623.00 元。",
+    "plan_version": 2
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "report",
+    "state": "done",
+    "elapsed": 1699,
+    "usage": {
+      "tokens": 875,
+      "estimated": 0,
+      "calls": 4,
+      "limited": false,
+      "peak": 2
+    },
+    "engine": "本机工具",
+    "notice": "",
+    "choice": {},
+    "tokens": 0,
+    "called": false,
+    "agent": "report",
+    "signature": null,
+    "plan_version": 2,
+    "tool": "本机汇总 · 已校验指标",
+    "summary": "已整理 2 项指标和 2 项核查结果。",
+    "data": {
+      "lines": [
+        "按区域统计，共 96 笔订单。未另加筛选。",
+        "96 笔订单的销售额为 1,357,560 元。按区域比较，华东最高，为 551,350 元。",
+        "96 笔订单的毛利率为 29.95%。按区域比较，华南最高，为 31.05%。",
+        "总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。",
+        "复算 55 笔，收入 776,230.00 元，成本 548,607.00 元，毛利 227,623.00 元。",
+        "建议回查差异组的原始订单和成本记录，核实业务背景后再下结论。"
+      ]
+    },
+    "duration": 1
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "review",
+    "state": "running",
+    "elapsed": 1699,
+    "usage": {
+      "tokens": 875,
+      "estimated": 0,
+      "calls": 4,
+      "limited": false,
+      "peak": 2
+    },
+    "agent": "review",
+    "input": "96 笔订单的销售额为 1,357,560 元。按区域比较，华东最高，为 551,350 元。\n96 笔订单的毛利率为 29.95%。按区域比较，华南最高，为 31.05%。\n总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。\n已整理 2 项指标和 2 项核查结果。",
+    "plan_version": 2
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "review",
+    "state": "done",
+    "elapsed": 2126,
+    "usage": {
+      "tokens": 1019,
+      "estimated": 0,
+      "calls": 5,
+      "limited": false,
+      "peak": 2
+    },
+    "engine": "deepseek-flash",
+    "notice": "",
+    "choice": {
+      "建议": "核对区域和部门口径"
+    },
+    "tokens": 144,
+    "called": true,
+    "agent": "review",
+    "signature": null,
+    "plan_version": 2,
+    "tool": "交叉核对 · 行动建议",
+    "summary": "已核对 96 笔订单。总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。",
+    "data": {
+      "route": "经营分析",
+      "summary": "已核对 96 笔订单。总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。",
+      "action": "核对区域和部门口径",
+      "draft": {
+        "title": "区域销售额核查",
+        "department": "财务",
+        "description": "按区域对比销售额和毛利率，排查异常并生成报告。\n\n华东的销售额最高，为 551,350 元。\n96 笔订单的销售额为 1,357,560 元。按区域比较，华东最高，为 551,350 元。\n96 笔订单的毛利率为 29.95%。按区域比较，华南最高，为 31.05%。\n总体毛利率 29.95%，2 组低于基准。优先核对华东（29.09%）。差异仅作线索。\n复算 55 笔，收入 776,230.00 元，成本 548,607.00 元，毛利 227,623.00 元。\n\n核对区域和部门口径。"
+      }
+    },
+    "duration": 427
+  },
+  {
+    "run": "5fcef7aed33040158cb4b64068e9fb3e",
+    "node": "human",
+    "state": "waiting",
+    "elapsed": 2126,
+    "usage": {
+      "tokens": 1019,
+      "estimated": 0,
+      "calls": 5,
+      "limited": false,
+      "peak": 2
+    },
+    "summary": "请核对结果，工单尚未提交。"
+  }
+]

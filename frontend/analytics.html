@@ -1,0 +1,84 @@
+<section id="analytics" class="office-page" aria-labelledby="analytics-heading" hidden>
+  <div class="split">
+    <form id="analysis-form" class="panel stack">
+      <div class="row analysis-heading">
+        <h1 id="analytics-heading">经营分析</h1>
+        <button id="analysis-reset" class="text-button" type="button">重置分析</button>
+      </div>
+      <div>
+        <label for="analysis-question">想看哪个指标？</label>
+        <textarea id="analysis-question" rows="3" maxlength="500" required placeholder="例如，按月统计销售额" aria-describedby="analysis-context"></textarea>
+        <p class="hint" id="analysis-context">可按月份、部门或区域分组。</p>
+      </div>
+      <div>
+        <label class="row analysis-toggle"><input type="checkbox" id="analysis-model" aria-describedby="analysis-privacy">用 DeepSeek 解析问题</label>
+        <p id="analysis-privacy" class="hint">本地解析和计算，订单不会上传到云端。</p>
+      </div>
+      <div>
+        <label class="row analysis-toggle"><input type="checkbox" id="analysis-remember" aria-describedby="analysis-retention">记住这份表的分析条件</label>
+        <p id="analysis-retention" class="hint">本机仅保留最新筛选、指标和文件指纹。恢复明细时需重新选择原表。</p>
+      </div>
+      <button id="analysis-submit" class="primary" type="submit">开始分析</button>
+      <p class="status" id="analysis-status" role="status"></p>
+      <div id="analysis-resume" hidden>
+        <label for="analysis-history">继续上次分析</label>
+        <select id="analysis-history"></select>
+        <input type="file" id="analysis-reattach" accept=".csv,text/csv" hidden aria-label="选择原订单 CSV">
+        <div class="row">
+          <button type="button" class="secondary" id="analysis-restore">恢复条件</button>
+          <button type="button" class="text-button caution" id="analysis-forget">删除条件</button>
+        </div>
+      </div>
+      <div id="analysis-prompts">
+        <h3>试着问</h3>
+        <div id="analysis-examples"></div>
+      </div>
+      <div class="analysis-files">
+        <label for="analysis-file">订单数据</label>
+        <p class="hint" id="analysis-source">使用模拟订单</p>
+        <input id="analysis-file" type="file" accept=".csv,text/csv" aria-describedby="analysis-file-help">
+        <p id="analysis-file-help" class="hint">选择 CSV 后自动在本机分析。每行一笔订单，最多 5,000 行、2 MiB。支持 UTF-8 和 GB18030。</p>
+        <div class="row">
+          <a href="/business/sample.csv" download>下载示例 CSV</a>
+          <button class="text-button" type="button" id="analysis-sample" hidden>使用模拟订单</button>
+        </div>
+      </div>
+    </form>
+    <div class="panel stack" id="analysis-output" aria-busy="false">
+      <p id="analysis-empty" class="hint">输入问题或选择示例，查看指标和对应订单。</p>
+      <div id="analysis-result" class="stack" hidden>
+        <div>
+          <div class="row analysis-heading">
+            <h2 id="analysis-title"></h2>
+            <button id="analysis-draft" class="secondary" type="button">转为核对工单</button>
+          </div>
+          <p class="hint" id="analysis-meta"></p>
+        </div>
+        <p id="analysis-summary" aria-live="polite"></p>
+        <div id="analysis-chart"></div>
+        <p class="hint" id="analysis-formula"></p>
+        <div class="row analysis-heading">
+          <h3 id="analysis-table-title">订单明细</h3>
+          <button id="analysis-export" class="text-button" type="button">导出全部明细</button>
+        </div>
+        <div class="analysis-scroll" role="region" aria-labelledby="analysis-table-title" tabindex="0">
+          <table class="data-table" aria-labelledby="analysis-table-title">
+            <thead><tr>
+              <th scope="col">订单号</th><th scope="col">日期</th>
+              <th scope="col">部门</th><th scope="col">区域</th>
+              <th scope="col">销售额（元）</th><th scope="col">成本（元）</th><th scope="col">毛利（元）</th>
+            </tr></thead>
+            <tbody id="analysis-orders"></tbody>
+          </table>
+        </div>
+        <div class="row analysis-heading">
+          <span id="analysis-page" class="hint" role="status"></span>
+          <div class="row" id="analysis-pagination">
+            <button id="analysis-prev" class="secondary" type="button">上一页</button>
+            <button id="analysis-next" class="secondary" type="button">下一页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

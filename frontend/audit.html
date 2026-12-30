@@ -1,0 +1,95 @@
+<section id="audit" class="office-page" aria-labelledby="audit-title" hidden>
+  <div class="row spread task-title">
+    <div class="row"><h1 id="audit-title">智能审单中心</h1><span id="au-sample" hidden>模拟单据</span></div>
+    <div class="row au-actions">
+      <button type="button" id="au-saved" class="text-button">继续暂存</button>
+      <button type="button" id="au-history" class="text-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/></svg>审单记录</button>
+      <button type="button" id="au-demo" class="secondary">载入示例</button>
+      <button type="button" id="au-upload" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>上传单据</button>
+    </div>
+  </div>
+  <p id="au-status" class="status" role="status"></p>
+  <form id="au-form" hidden>
+    <div class="au-left panel">
+      <div class="row spread au-toolbar">
+        <h2><span id="au-filename"></span></h2>
+        <div class="row">
+          <div class="row" id="au-pager" hidden>
+            <button type="button" id="au-prev" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+            <span id="au-page"></span>
+            <button type="button" id="au-next" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+          <button type="button" id="au-zoom" aria-label="放大单据原件"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>放大</button>
+        </div>
+      </div>
+      <div id="au-paper"></div>
+      <div class="au-fields">
+        <div class="row spread">
+          <h2 class="au-desktop-title">核对字段</h2>
+          <button type="button" class="text-button" id="au-toggle" aria-expanded="true" aria-controls="au-fieldset">收起字段</button>
+          <button class="text-button" id="au-text" type="button">查看提取原文</button>
+          <button class="text-button" id="au-save" type="button">暂存字段</button>
+        </div>
+        <p class="hint" id="au-method"></p>
+        <div class="au-ocr" hidden id="au-scanned">
+          <p id="au-missing"></p><button class="secondary" id="au-cloud" type="button">使用百度 OCR</button>
+        </div>
+        <fieldset id="au-fieldset">
+          <div id="au-values"></div>
+          <div id="au-context">
+            <label>费用类别<select id="au-category">
+              <option>差旅住宿</option><option>差旅费</option><option>业务招待费</option><option>市内交通费</option>
+              <option>办公费</option><option>培训费</option><option>会议费</option><option>其他</option>
+            </select></label>
+            <label>职级<select id="au-grade"><option value="">请选择</option><option>A级</option><option>B级</option><option>C级</option><option>D级</option></select></label>
+            <label>地区<select id="au-region"><option value="">请选择</option><option>一类地区</option><option>二类地区</option><option>三类地区</option><option>境外地区</option></select></label>
+            <label>住宿夜数<input id="au-nights" type="number" min="1" max="365" step="1"></label>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <div class="au-right">
+      <section id="au-process" aria-label="审单智能体协作">
+        <div class="row spread au-process-top">
+          <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5-9 5-9-5ZM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>审单协作</h2>
+          <span id="au-runtime"></span>
+          <button type="button" id="au-replay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg>回放过程</button>
+        </div>
+        <div id="au-map">
+          <svg id="au-paths" aria-hidden="true" viewBox="0 0 1000 240" preserveAspectRatio="none"></svg>
+        </div>
+        <div id="au-inspect" aria-live="polite"></div>
+      </section>
+      <div class="au-result panel">
+        <div class="row spread au-run">
+          <h2>审核报告</h2>
+          <div class="row">
+            <select id="au-engine" aria-label="审单引擎">
+              <option value="rules">仅用规则</option>
+              <option value="model" disabled>DeepSeek</option>
+            </select>
+            <button class="primary" id="au-start" type="submit">开始审单</button>
+            <button class="secondary" type="button" id="au-stop" hidden>停止</button>
+          </div>
+        </div>
+        <p class="hint" id="au-privacy" hidden>DeepSeek 仅接收单据类型、费用类别及检查状态。每次审单最多请求两次，按用量计费。</p>
+        <div id="au-outcome" role="status"></div>
+        <div id="au-sources"></div>
+        <div id="au-decisions" class="row" hidden>
+          <button class="primary" type="button" id="au-decide">人工复核</button>
+          <button class="secondary" type="button" id="au-ticket">转财务工单</button>
+          <button class="text-button" type="button" id="au-export">下载报告</button>
+        </div>
+        <p id="au-disclaimer" class="hint">使用模拟制度，仅作本机预审。未联网验真，也不会触发付款。</p>
+      </div>
+    </div>
+  </form>
+  <div class="row spread footnote"><span id="au-quota"></span><a href="/business/audit/sample.pdf" download>下载模拟住宿发票</a></div>
+  <dialog id="au-dialog" aria-labelledby="au-dialog-title">
+    <div class="row spread"><h2 id="au-dialog-title"></h2>
+      <button type="button" id="au-close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="au-body"></div>
+    <p id="au-dialog-status" role="status" class="status"></p>
+  </dialog>
+</section>

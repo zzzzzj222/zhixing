@@ -1,0 +1,40 @@
+#desk .desk-heading { justify-content: space-between; }
+#desk h2, #desk p, #desk ol, #desk ul { margin: 0; overflow-wrap: anywhere; }
+#desk .desk-filter select { flex: 1; min-width: 7rem; width: auto; }
+#desk-list, #desk-events { list-style: none; padding: 0; }
+#desk-list { max-height: min(56vh, 42rem); overflow: auto; }
+#desk-list:empty { display: none; }
+#desk-list li + li { border-top: 1px solid #dce2ef; }
+#desk-list button {
+  background: transparent; color: inherit; border: none; padding: 13px 8px;
+  display: grid; gap: 5px; text-align: left; width: 100%; overflow-wrap: anywhere;
+}
+#desk-list button:hover { background: #f3f5fb; }
+#desk-list button[aria-current="true"] { background: #e8edff; }
+#desk-list button:focus-visible { outline-offset: -3px; }
+#desk-list .hint, #desk-meta, #desk-events time { font-variant-numeric: tabular-nums; }
+#desk [data-ticket-status] { color: #3e53d6; font-weight: 600; font-size: .875rem; }
+#desk [data-ticket-status="待处理"] { color: #855314; }
+#desk [data-ticket-status="已解决"] { color: #52607e; }
+#desk .desk-fields { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(8rem, 28%); }
+#desk .desk-fields input, #desk .desk-fields select { width: 100%; }
+#desk #desk-help { margin-top: 8px; }
+#desk-recommendation { border-block: 1px solid #dce2ef; padding: 18px 0; }
+#desk-recommendation h3 { color: #3e53d6; }
+#desk-description, #desk-events p { white-space: pre-wrap; }
+#desk-events > li { position: relative; padding: 0 0 20px 24px; }
+#desk-events > li:last-child { padding-bottom: 0; }
+#desk-events > li::before {
+  content: ""; position: absolute; top: 7px; left: 1px;
+  width: 9px; height: 9px; border-radius: 50%; background: #3e53d6;
+}
+#desk-events > li:not(:last-child)::after {
+  content: ""; position: absolute; top: 17px; bottom: -6px; left: 5px; width: 1px; background: #cbd4e7;
+}
+#desk #desk-events p { margin-top: 4px; }
+#desk textarea { min-height: 0; }
+@media (max-width: 850px) {
+  #desk-list { max-height: 14rem; }
+  #desk .desk-fields { grid-template-columns: minmax(0, 1fr); }
+  #desk-editor { scroll-margin-top: 16px; }
+}

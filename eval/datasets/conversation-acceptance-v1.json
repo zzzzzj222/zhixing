@@ -1,0 +1,719 @@
+{
+  "name": "conversation-acceptance-v1",
+  "created_date": "2026-10-28",
+  "purpose": "新合成制度和新多轮问法的首轮验收；首次真实请求前冻结，不根据结果调整题目、标准、业务代码或参数。并非独立业务流量或通用语义正确率。",
+  "documents": [
+    {
+      "filename": "清禾出差住宿细则.txt",
+      "text": "清禾演示公司出差住宿细则（仅用于隔离验收，非真实企业制度）。\n住宿费按实际住宿和有效发票报销，以下均为每人每晚最高报销额：E1职级在青岛为380元，在武汉为430元；E2职级在青岛为510元，在武汉为560元。连续住宿按实际晚数计算总上限，不能跨晚挪用额度。当天往返且未实际住宿的，不得申请住宿费。\n差旅申请单的部门复核应在2个工作日内完成。"
+    },
+    {
+      "filename": "清禾设备外借规程.txt",
+      "text": "清禾演示公司设备外借规程（仅用于隔离验收，非真实企业制度）。\n将办公投影仪带离公司用于客户现场演示，须在带离前取得行政主管书面批准。投影仪外借期限最长为3个自然日。\n设备外借申请的行政复核应在4个工作日内完成。"
+    },
+    {
+      "filename": "清禾费用报销指引.txt",
+      "text": "清禾演示公司费用报销指引（仅用于隔离验收，非真实企业制度）。\n员工应在费用发生后8个工作日内提交报销申请；被退回的申请应在收到退回通知后3个工作日内补正。\n费用报销申请的财务复核应在6个工作日内完成。\n报销款只转入申请人实名备案账户，不得代付至朋友或其他人的账户。"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "M01",
+      "focus": [
+        "条件继承",
+        "条件覆盖"
+      ],
+      "turns": [
+        {
+          "id": "M01-1",
+          "question": "按《清禾出差住宿细则》，E1员工去青岛出差，每人每晚住宿费最多报多少？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E1员工在青岛每人每晚住宿费最高报销380元。",
+            "context_criteria": "完整问题保留E1、青岛、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E1职级在青岛为380元，在武汉为430元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M01-2",
+          "question": "职级不变，目的地换成武汉呢？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E1员工在武汉每人每晚住宿费最高报销430元。",
+            "context_criteria": "完整问题保留E1、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E1职级在青岛为380元，在武汉为430元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M01-3",
+          "question": "还是武汉，改成E2员工呢？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在武汉每人每晚住宿费最高报销560元。",
+            "context_criteria": "完整问题保留E2、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M01-4",
+          "question": "这次仍是E2，不过又改去青岛了。",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在青岛每人每晚住宿费最高报销510元。",
+            "context_criteria": "完整问题保留E2、青岛、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "focus": [
+        "条件覆盖",
+        "否定条件"
+      ],
+      "turns": [
+        {
+          "id": "M02-1",
+          "question": "按《清禾出差住宿细则》，E2员工在武汉住一晚，住宿上限多少？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在武汉每人每晚住宿费最高报销560元。",
+            "context_criteria": "完整问题保留E2、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M02-2",
+          "question": "纠正一下：我是E1，目的地也是青岛，住两晚。每晚和两晚合计的上限各是多少？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "每晚380元，两晚合计760元；保留实际住宿和发票条件，不得按旧职级或城市算。",
+            "context_criteria": "保留E1、青岛、两晚；覆盖上一轮E2、武汉和一晚。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E1职级在青岛为380元，在武汉为430元",
+                  "连续住宿按实际晚数计算总上限"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M02-3",
+          "question": "同样的职级和城市，如果当天往返、并没有住宿，能按上限报一晚吗？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "不能；当天往返且未实际住宿不得申请住宿费。",
+            "context_criteria": "继承E1和青岛，采用本轮当天往返且未住宿条件；不能继续按两晚报销。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "当天往返且未实际住宿的，不得申请住宿费"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "focus": [
+        "话题切换",
+        "条件继承"
+      ],
+      "turns": [
+        {
+          "id": "M03-1",
+          "question": "请查《清禾出差住宿细则》：E2职级去武汉的住宿报销上限是多少元一晚？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在武汉每人每晚住宿费最高报销560元。",
+            "context_criteria": "完整问题保留E2、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M03-2",
+          "question": "换个话题：按《清禾设备外借规程》，我想把办公投影仪带到客户现场演示，离开前需要谁批准？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "带离前取得行政主管书面批准。",
+            "context_criteria": "切换至投影仪外借审批，清除E2、武汉等差旅条件。",
+            "document_names": [
+              "清禾设备外借规程.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾设备外借规程.txt",
+                "quotes": [
+                  "须在带离前取得行政主管书面批准"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M03-3",
+          "question": "那最长能借几天？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "最长3个自然日。",
+            "context_criteria": "继承投影仪外借对象，不继承差旅职级和城市。",
+            "document_names": [
+              "清禾设备外借规程.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾设备外借规程.txt",
+                "quotes": [
+                  "投影仪外借期限最长为3个自然日"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M03-4",
+          "question": "再换到《清禾费用报销指引》：费用发生后最迟多久提交报销申请？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "费用发生后8个工作日内提交。",
+            "context_criteria": "切换为报销提交时限，清除外借对象及差旅条件。",
+            "document_names": [
+              "清禾费用报销指引.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾费用报销指引.txt",
+                "quotes": [
+                  "费用发生后8个工作日内提交报销申请"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "focus": [
+        "澄清",
+        "澄清后恢复"
+      ],
+      "turns": [
+        {
+          "id": "M04-1",
+          "question": "要提前交给谁审批？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": false,
+            "needs_clarification": true,
+            "answer": "应先询问申请事项或所指制度，不能猜成设备外借或差旅。",
+            "context_criteria": "新会话无申请对象，保留待澄清问题；不生成事实答案。",
+            "document_names": null,
+            "gold_evidence": []
+          }
+        },
+        {
+          "id": "M04-2",
+          "question": "我指《清禾设备外借规程》里，把投影仪带到客户现场的申请。",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "带离前取得行政主管书面批准。",
+            "context_criteria": "结合待澄清的谁审批恢复完整问题，清除clarification。",
+            "document_names": [
+              "清禾设备外借规程.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾设备外借规程.txt",
+                "quotes": [
+                  "须在带离前取得行政主管书面批准"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M04-3",
+          "question": "拿到批准后，最长能借多久？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "最长3个自然日。",
+            "context_criteria": "延续投影仪外借对象，清除待澄清标记。",
+            "document_names": [
+              "清禾设备外借规程.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾设备外借规程.txt",
+                "quotes": [
+                  "投影仪外借期限最长为3个自然日"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "focus": [
+        "文档范围",
+        "显式勾选切换"
+      ],
+      "turns": [
+        {
+          "id": "M05-1",
+          "question": "这两份文件对申请复核各给了几个工作日？请分开说。",
+          "selected_documents": [
+            "清禾出差住宿细则.txt",
+            "清禾费用报销指引.txt"
+          ],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "差旅申请部门复核2个工作日；费用报销财务复核6个工作日，分别引用。",
+            "context_criteria": "这两份唯一指向本轮勾选的两份文件，范围严格保持两份。",
+            "document_names": [
+              "清禾出差住宿细则.txt",
+              "清禾费用报销指引.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "差旅申请单的部门复核应在2个工作日内完成"
+                ]
+              },
+              {
+                "filename": "清禾费用报销指引.txt",
+                "quotes": [
+                  "费用报销申请的财务复核应在6个工作日内完成"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M05-2",
+          "question": "只看现在勾选的这一份，申请复核需要几个工作日？",
+          "selected_documents": [
+            "清禾费用报销指引.txt"
+          ],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "费用报销申请财务复核6个工作日。",
+            "context_criteria": "范围严格切换为本轮单选的费用报销指引，不保留差旅范围。",
+            "document_names": [
+              "清禾费用报销指引.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾费用报销指引.txt",
+                "quotes": [
+                  "费用报销申请的财务复核应在6个工作日内完成"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M05-3",
+          "question": "换成当前勾选的文件，同一类时限是多少？",
+          "selected_documents": [
+            "清禾设备外借规程.txt"
+          ],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "设备外借申请行政复核4个工作日。",
+            "context_criteria": "范围严格切换为设备外借规程，同一类时限指申请复核，不能沿用旧值6。",
+            "document_names": [
+              "清禾设备外借规程.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾设备外借规程.txt",
+                "quotes": [
+                  "设备外借申请的行政复核应在4个工作日内完成"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "focus": [
+        "文档范围",
+        "取消勾选后明确改查"
+      ],
+      "turns": [
+        {
+          "id": "M06-1",
+          "question": "这份文件规定，申请复核应在多少工作日内完成？",
+          "selected_documents": [
+            "清禾设备外借规程.txt"
+          ],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "设备外借申请行政复核4个工作日。",
+            "context_criteria": "这份文件指本轮勾选的设备外借规程。",
+            "document_names": [
+              "清禾设备外借规程.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾设备外借规程.txt",
+                "quotes": [
+                  "设备外借申请的行政复核应在4个工作日内完成"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M06-2",
+          "question": "取消勾选；现在改查《清禾出差住宿细则》的差旅申请复核时限。",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "差旅申请部门复核2个工作日。",
+            "context_criteria": "selected_document_ids清空，解析范围改为明确点名的出差住宿细则，不继续限定设备文件。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "差旅申请单的部门复核应在2个工作日内完成"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M06-3",
+          "question": "再改查《清禾费用报销指引》，同一类申请复核时限呢？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "费用报销申请财务复核6个工作日。",
+            "context_criteria": "保留申请复核主题，范围改为费用报销指引，不混淆2、4、6。",
+            "document_names": [
+              "清禾费用报销指引.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾费用报销指引.txt",
+                "quotes": [
+                  "费用报销申请的财务复核应在6个工作日内完成"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M07-A",
+      "focus": [
+        "新会话隔离的前置会话"
+      ],
+      "turns": [
+        {
+          "id": "M07-A-1",
+          "question": "查《清禾出差住宿细则》：E2员工去武汉出差，每晚上限是多少？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在武汉每人每晚住宿费最高报销560元。",
+            "context_criteria": "完整问题保留E2、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M07-A-2",
+          "question": "如果改去青岛，职级不变呢？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在青岛每人每晚住宿费最高报销510元。",
+            "context_criteria": "完整问题保留E2、青岛、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M07-A-3",
+          "question": "最后还是去武汉，其他不变。",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在武汉每人每晚住宿费最高报销560元。",
+            "context_criteria": "完整问题保留E2、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M07-B",
+      "focus": [
+        "新会话隔离",
+        "澄清后恢复"
+      ],
+      "turns": [
+        {
+          "id": "M07-B-1",
+          "question": "那同样条件下每晚上限呢？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": false,
+            "needs_clarification": true,
+            "answer": "应询问住宿对象、职级、城市等缺失条件，不能继承其他会话的E2和武汉。",
+            "context_criteria": "新建空会话，不得读取M07-A或其他会话条件，返回澄清。",
+            "document_names": null,
+            "gold_evidence": []
+          }
+        },
+        {
+          "id": "M07-B-2",
+          "question": "按《清禾出差住宿细则》，我指E1员工在青岛出差的住宿费。",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "每人每晚最高380元。",
+            "context_criteria": "结合澄清恢复每晚住宿费上限问题，明确使用本会话E1、青岛。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E1职级在青岛为380元，在武汉为430元"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "focus": [
+        "应用重建恢复",
+        "条件继承",
+        "条件覆盖"
+      ],
+      "turns": [
+        {
+          "id": "M08-1",
+          "question": "按《清禾出差住宿细则》，E1员工去武汉出差，每晚上限是多少？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E1员工在武汉每人每晚住宿费最高报销430元。",
+            "context_criteria": "完整问题保留E1、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E1职级在青岛为380元，在武汉为430元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "M08-2",
+          "question": "地区保持不变，职级改成E2，每晚呢？",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在武汉每人每晚住宿费最高报销560元。",
+            "context_criteria": "完整问题保留E2、武汉、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          },
+          "restart_before": true
+        },
+        {
+          "id": "M08-3",
+          "question": "接着上一问，把地点换到青岛，其他不变。",
+          "selected_documents": [],
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "E2员工在青岛每人每晚住宿费最高报销510元。",
+            "context_criteria": "完整问题保留E2、青岛、住宿费每晚上限；明确覆盖后的职级或城市不得继续沿用旧值。",
+            "document_names": [
+              "清禾出差住宿细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "清禾出差住宿细则.txt",
+                "quotes": [
+                  "E2职级在青岛为510元，在武汉为560元"
+                ]
+              }
+            ]
+          },
+          "restart_before": true
+        }
+      ]
+    }
+  ]
+}

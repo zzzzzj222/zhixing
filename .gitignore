@@ -1,0 +1,33 @@
+# Python 与本地工具
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 本机配置与密钥
+.env
+.env.*
+!.env.example
+
+# 真实资料、派生文本、索引、数据库和日志默认不入库
+data/*.sqlite3*
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/failed/*
+!data/failed/.gitkeep
+runtime/**
+!runtime/**/
+!runtime/**/.gitkeep
+eval/results/*
+!eval/results/.gitkeep
+
+# macOS 目录元数据
+.DS_Store

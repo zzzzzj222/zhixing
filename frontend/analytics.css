@@ -1,0 +1,18 @@
+#analytics .analysis-heading { justify-content: space-between; }
+#analytics :is(h1, h2, h3, p, .analysis-toggle, .analysis-files label) { margin: 0; }
+#analytics :is(#analysis-privacy, #analysis-context, #analysis-meta, #analysis-source, #analysis-file-help) { margin-top: 6px; }
+#analytics :is(.panel, .stack, #analysis-chart) { min-width: 0; }
+#analytics :is(.hint, #analysis-summary, #analysis-examples button) { overflow-wrap: anywhere; }
+#analytics #analysis-question { min-height: 6rem; }
+#analytics .analysis-toggle { cursor: pointer; font-weight: 500; }
+#analytics .analysis-toggle input { margin: 0; width: 16px; height: 16px; }
+#analysis-examples { display: grid; justify-items: start; margin-top: 6px; }
+#analysis-examples button { text-align: left; padding-inline: 0; }
+#analytics .analysis-files { font-size: 0.8125rem; }
+#analytics .analysis-files input { margin-top: 10px; }
+#analytics .analysis-files .row { margin-top: 8px; }
+#analytics .analysis-scroll { overflow-x: auto; max-width: 100%; }
+#analytics .data-table { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#analytics .data-table :is(td, th):nth-child(n+5) { text-align: right; }
+#analytics .analysis-scroll td { max-width: 24ch; white-space: normal; overflow-wrap: anywhere; }
+#analytics .analysis-scroll td:nth-child(2), #analytics .analysis-scroll td:nth-child(n+5) { white-space: nowrap; }

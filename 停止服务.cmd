@@ -1,0 +1,7 @@
+@echo off
+chcp 65001 >nul
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\service.ps1" -Action stop
+set "RESULT=%ERRORLEVEL%"
+echo.
+pause
+exit /b %RESULT%

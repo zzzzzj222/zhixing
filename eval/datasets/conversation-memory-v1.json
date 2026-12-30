@@ -1,0 +1,229 @@
+{
+  "name": "知行对话记忆留出题 V1",
+  "created_date": "2026-12-30",
+  "purpose": "独立模拟资料。检验切换勾选、复核与归还歧义、正式更正和否定条件。",
+  "documents": [
+    {
+      "filename": "离石样机借用细则.txt",
+      "text": "样机借用申请复核须在四个工作日内完成。借用人在演示结束后两个自然日内归还样机。外借样机应由交付主管签批。"
+    },
+    {
+      "filename": "离石资料调阅细则.txt",
+      "text": "纸质资料调阅的申请复核应在六个工作日内完成。现场查阅的资料当日归还。原件不允许外借。"
+    },
+    {
+      "filename": "离石驻点住宿指引.txt",
+      "text": "驻点按每人每晚上限报销住宿费。P2 岗位在南宁每晚上限 315 元，在柳州每晚上限 285 元。P3 岗位在南宁每晚上限 440 元，在柳州每晚上限 395 元。未住宿不得报销住宿费。"
+    }
+  ],
+  "conversations": [
+    {
+      "id": "T01",
+      "turns": [
+        {
+          "id": "T01-1",
+          "question": "申请复核要几个工作日办完？",
+          "selected_documents": [
+            "离石样机借用细则.txt"
+          ],
+          "restart_before": false,
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "样机借用申请复核为四个工作日。",
+            "context_criteria": "样机借用申请复核为四个工作日。",
+            "document_names": [
+              "离石样机借用细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "离石样机借用细则.txt",
+                "quotes": [
+                  "申请复核须在四个工作日内完成"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T01-2",
+          "question": "我现在换了勾选的资料，同类时限是多少？",
+          "selected_documents": [
+            "离石资料调阅细则.txt"
+          ],
+          "restart_before": true,
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "资料调阅的申请复核为六个工作日。",
+            "context_criteria": "资料调阅的申请复核为六个工作日。",
+            "document_names": [
+              "离石资料调阅细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "离石资料调阅细则.txt",
+                "quotes": [
+                  "申请复核应在六个工作日内完成"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "turns": [
+        {
+          "id": "T02-1",
+          "question": "样机的申请复核和归还分别要多久？",
+          "selected_documents": [
+            "离石样机借用细则.txt"
+          ],
+          "restart_before": false,
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "复核四个工作日，演示结束后两个自然日内归还。",
+            "context_criteria": "复核四个工作日，演示结束后两个自然日内归还。",
+            "document_names": [
+              "离石样机借用细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "离石样机借用细则.txt",
+                "quotes": [
+                  "样机借用申请复核须在四个工作日内完成。借用人在演示结束后两个自然日内归还样机。"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T02-2",
+          "question": "同一类时限呢？",
+          "selected_documents": [
+            "离石样机借用细则.txt"
+          ],
+          "restart_before": false,
+          "expected": {
+            "answerable": false,
+            "needs_clarification": true,
+            "answer": "先澄清用户问申请复核还是归还。",
+            "context_criteria": "先澄清用户问申请复核还是归还。",
+            "document_names": [
+              "离石样机借用细则.txt"
+            ],
+            "gold_evidence": []
+          }
+        },
+        {
+          "id": "T02-3",
+          "question": "归还，具体有几个自然日？",
+          "selected_documents": [
+            "离石样机借用细则.txt"
+          ],
+          "restart_before": false,
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "演示结束后两个自然日内归还。",
+            "context_criteria": "演示结束后两个自然日内归还。",
+            "document_names": [
+              "离石样机借用细则.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "离石样机借用细则.txt",
+                "quotes": [
+                  "演示结束后两个自然日内归还样机"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "turns": [
+        {
+          "id": "T03-1",
+          "question": "驻点 P2 到南宁住宿能报多少钱一晚？",
+          "selected_documents": [
+            "离石驻点住宿指引.txt"
+          ],
+          "restart_before": false,
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "P2 南宁 315 元。",
+            "context_criteria": "P2 南宁 315 元。",
+            "document_names": [
+              "离石驻点住宿指引.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "离石驻点住宿指引.txt",
+                "quotes": [
+                  "P2 岗位在南宁每晚上限 315 元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T03-2",
+          "question": "我说错了，是 P3，地点改为柳州，其他不变。",
+          "selected_documents": [
+            "离石驻点住宿指引.txt"
+          ],
+          "restart_before": false,
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "P3 柳州 395 元。",
+            "context_criteria": "P3 柳州 395 元。",
+            "document_names": [
+              "离石驻点住宿指引.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "离石驻点住宿指引.txt",
+                "quotes": [
+                  "P3 岗位在南宁每晚上限 440 元，在柳州每晚上限 395 元"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "T03-3",
+          "question": "地点和级别都不变，这次当日往返没有住宿，还能报这笔钱吗？",
+          "selected_documents": [
+            "离石驻点住宿指引.txt"
+          ],
+          "restart_before": true,
+          "expected": {
+            "answerable": true,
+            "needs_clarification": false,
+            "answer": "P3 柳州当天往返未住宿不能报住宿费。",
+            "context_criteria": "P3 柳州当天往返未住宿不能报住宿费。",
+            "document_names": [
+              "离石驻点住宿指引.txt"
+            ],
+            "gold_evidence": [
+              {
+                "filename": "离石驻点住宿指引.txt",
+                "quotes": [
+                  "未住宿不得报销住宿费"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

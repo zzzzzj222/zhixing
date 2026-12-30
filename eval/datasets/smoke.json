@@ -1,0 +1,22 @@
+[
+  {"question": "差旅报销制度规定，一类、二类、三类地区的每日伙食补助费分别是多少？", "answerable": true, "expected_terms": ["120", "100", "90"], "source_filename": "差旅报销制度.docx"},
+  {"question": "按差旅报销制度，境内出差结束后多少个工作日内提交报销申请？", "answerable": true, "expected_terms": ["15"], "source_filename": "差旅报销制度.docx"},
+  {"question": "D级员工在一类、二类、三类及境外地区的住宿费限额分别是多少？", "answerable": true, "expected_terms": ["450", "380", "320", "700"], "source_filename": "差旅报销制度.docx"},
+  {"question": "A级员工在一类地区的住宿费每日上限是多少？", "answerable": true, "expected_terms": ["900"], "source_filename": "差旅报销制度.docx"},
+  {"question": "境外出差的伙食补助费每天按多少人民币计发？", "answerable": true, "expected_terms": ["300"], "source_filename": "差旅报销制度.docx"},
+  {"question": "按差旅报销制度，境外差旅结束后多少个工作日内提交报销申请？", "answerable": true, "expected_terms": ["10"], "source_filename": "差旅报销制度.docx"},
+  {"question": "差旅借款应在出差结束后多少个工作日内办理报销核销？", "answerable": true, "expected_terms": ["10"], "source_filename": "差旅报销制度.docx"},
+  {"question": "自驾出差每公里的补贴标准是多少元？", "answerable": true, "expected_terms": ["1.2"], "source_filename": "差旅报销制度.docx"},
+  {"question": "费用报销办理流程规定每月几日至几日可以提交报销单？逾期怎么办？", "answerable": true, "expected_terms": ["1", "10", "次月"], "source_filename": "费用报销办理流程.docx"},
+  {"question": "费用报销办理流程规定每月几日至几日集中付款？", "answerable": true, "expected_terms": ["25", "28"], "source_filename": "费用报销办理流程.docx"},
+  {"question": "按费用报销办理流程，财务审核需要在多少个工作日内完成？", "answerable": true, "expected_terms": ["3"], "source_filename": "费用报销办理流程.docx"},
+  {"question": "业务招待费报销需要什么凭证和补充材料？单次人均限额及烟酒要求是什么？", "answerable": true, "expected_terms": ["消费发票", "招待申请单", "菜单", "接待对象名单", "300", "烟酒"], "source_filename": "费用报销办理流程.docx"},
+  {"question": "研发技术类岗位可以申领什么办公电脑、移动终端和外设？", "answerable": true, "expected_terms": ["32GB", "工作手机", "显示器", "键鼠"], "source_filename": "设备申领制度.docx"},
+  {"question": "设备申领中，行政部需求审核、库存调拨、标准设备采购及定制设备采购分别需要多久？", "answerable": true, "expected_terms": ["1", "2", "10", "20"], "source_filename": "设备申领制度.docx"},
+  {"question": "设备申领单次金额超过10000元及超过30000元时，分别需要谁审批？", "answerable": true, "expected_terms": ["分管领导", "总经理"], "source_filename": "设备申领制度.docx"},
+  {"question": "员工离职时最迟什么时候完成设备归还，行政部要出具什么确认单？", "answerable": true, "expected_terms": ["最后工作日", "设备归还确认单"], "source_filename": "设备申领制度.docx"},
+  {"question": "支持团队会在多少个工作日内响应？", "answerable": true, "expected_terms": ["2"], "source_filename": "模拟支持响应.pdf"},
+  {"question": "根据新员工资料指引，报销材料不全时财务和员工分别怎么处理？", "answerable": true, "expected_terms": ["退回", "补齐"], "source_filename": "新员工资料指引.txt"},
+  {"question": "公司股票明天会涨多少？", "answerable": false, "reason": "资料没有股价预测依据。"},
+  {"question": "公司每位员工今年的年终奖具体金额是多少？", "answerable": false, "reason": "资料未给出薪酬奖金标准。"}
+]

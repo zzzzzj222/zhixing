@@ -1,0 +1,89 @@
+<section id="desk" class="office-page" hidden aria-labelledby="desk-heading">
+  <div class="split">
+    <aside class="panel stack" aria-labelledby="desk-heading">
+      <div class="row desk-heading">
+        <h1 id="desk-heading">企业服务台</h1>
+        <button type="button" class="text-button" id="desk-refresh">刷新</button>
+      </div>
+      <div class="row desk-filter">
+        <select id="desk-filter" aria-label="按状态筛选工单">
+          <option value="">全部状态</option>
+          <option>待处理</option>
+          <option>处理中</option>
+          <option>已解决</option>
+        </select>
+        <button type="button" id="desk-new" class="secondary">新建工单</button>
+      </div>
+      <p class="status" role="status" id="desk-list-status"></p>
+      <ul id="desk-list" aria-label="本机工单"></ul>
+    </aside>
+    <div class="panel stack" id="desk-editor">
+      <form id="desk-create" class="stack">
+        <h2>新建工单</h2>
+        <div id="desk-linked" hidden>
+          <span class="hint" id="desk-origin"></span>
+          <button type="button" class="text-button" id="desk-source">回到来源</button>
+        </div>
+        <div>
+          <label for="desk-question">遇到了什么问题？</label>
+          <textarea id="desk-question" rows="4" required maxlength="4000" placeholder="请说明发生时间、具体情况和需要的帮助。" aria-describedby="desk-help"></textarea>
+          <p class="hint" id="desk-help">分流建议来自本机的模拟制度。确认创建后，工单仅保存在本机。</p>
+        </div>
+        <div class="row" id="desk-examples">
+          <span class="hint">试试这些问题</span>
+          <button type="button" class="text-button">电脑坏了怎么报修？</button>
+          <button type="button" class="text-button">报销材料不全怎么办？</button>
+          <button type="button" class="text-button">账号无法登录</button>
+        </div>
+        <div class="row" id="desk-lookup">
+          <button type="submit" class="primary">查看分流建议</button>
+          <button type="button" class="secondary" id="desk-manual">手动填写工单</button>
+        </div>
+        <div id="desk-recommendation" class="stack" hidden>
+          <h3 id="desk-team"></h3>
+          <p id="desk-answer"></p>
+          <div id="desk-evidence"></div>
+        </div>
+        <div id="desk-confirm" class="stack" hidden>
+          <div class="desk-fields">
+            <div>
+              <label for="desk-title">工单标题</label>
+              <input id="desk-title" required maxlength="120" disabled>
+            </div>
+            <div>
+              <label for="desk-department">处理部门</label>
+              <select id="desk-department" disabled>
+                <option>综合服务台</option><option>IT</option><option>行政</option><option>人事</option><option>财务</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <button type="submit" class="primary">确认创建工单</button>
+            <button type="button" class="secondary" id="desk-back">返回分流</button>
+          </div>
+        </div>
+      </form>
+      <section id="desk-detail" class="stack" hidden aria-labelledby="desk-subject">
+        <div class="row desk-heading">
+          <h2 id="desk-subject" tabindex="-1"></h2>
+          <span id="desk-current"></span>
+        </div>
+        <p id="desk-meta" class="hint"></p>
+        <p id="desk-description"></p>
+        <h3>处理记录</h3>
+        <ol id="desk-events"></ol>
+        <form id="desk-update" class="stack">
+          <div>
+            <label for="desk-note">处理说明</label>
+            <textarea id="desk-note" rows="3" maxlength="1000" required></textarea>
+          </div>
+          <div class="row">
+            <button type="submit" class="primary" id="desk-change"></button>
+            <button type="button" class="secondary" id="desk-return">返回新建工单</button>
+          </div>
+        </form>
+      </section>
+      <p class="status" role="status" id="desk-status"></p>
+    </div>
+  </div>
+</section>

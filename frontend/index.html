@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>知行 · 企业智能协作系统</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/office.css">
+  <link rel="stylesheet" href="/static/memory.css">
+  <link rel="stylesheet" href="/static/agent-graph.css">
+  <script src="/static/app.js" defer></script>
+  <script src="/static/memory.js" defer></script>
+  <script src="/static/agent-graph.js" defer></script>
+  <script src="/static/agent-evaluation.js" defer></script>
+  <script src="/static/office.js" defer></script>
+  <!-- office:assets -->
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="#agents" aria-label="知行首页"><svg class="logo" aria-hidden="true" viewBox="0 0 44 44"><path fill="#4860e6" d="M2 12 21 1l20 11-9 5-11-6-10 6zM2 17l9 5v10l10-6 9 5-19 11-9-5z"/><path fill="#7652df" d="m42 16-9 5v11l-10 6 8 5 11-6z"/><path fill="#1b98cb" d="m14 19 8-5 8 5-8 5z"/></svg><span>知行<small>企业智能协作系统</small></span></a>
+      <nav id="sections" aria-label="工作台">
+        <a href="#agents" aria-current="page">智能体协作</a>
+        <a href="#audit">智能审单</a>
+        <a href="#analytics">经营分析</a>
+        <a href="#guides">办事助手</a>
+        <a href="#desk">服务台</a>
+        <a href="#knowledge">知识问答</a>
+      </nav>
+      <div class="row personal-tools">
+        <button type="button" id="open-memory" class="text-button" aria-haspopup="dialog" aria-controls="personal-memory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5zM9 8h6M9 11h4"/></svg>记忆管理</button>
+        <a class="api-link" href="/docs" target="_blank" rel="noopener">接口文档<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="agents" class="office-page" aria-labelledby="agents-title">
+      <div class="row spread task-title">
+        <h1 id="agents-title">智能体协作</h1>
+        <div class="row">
+          <select id="run-history" aria-label="任务记录" disabled><option value="">任务记录</option></select>
+          <button class="motion-toggle" id="motion-toggle" aria-label="切换协作动效" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l4-9 4 18 4-9h4"/></svg><span>动效开</span></button>
+          <button class="secondary" id="new-task" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>新任务</button>
+        </div>
+      </div>
+      <form id="task" class="panel">
+        <div id="task-current" hidden>
+          <div class="row spread">
+            <div class="row task-headline">
+              <strong id="task-name"></strong><span id="task-phase"></span><span id="task-version" class="hint"></span>
+            </div>
+            <div class="row">
+              <button type="button" id="task-details" class="text-button" aria-controls="task-trace" aria-expanded="false">本轮用了什么</button>
+              <button type="button" id="refresh-task" class="text-button">刷新进度</button>
+            </div>
+          </div>
+          <div class="row spread" id="next-step">
+            <div id="task-next" role="status"></div>
+            <div id="task-actions" class="row"></div>
+          </div>
+          <details id="intent-detail" hidden>
+            <summary></summary>
+            <div id="intent-facts"></div>
+          </details>
+          <div id="task-trace" hidden>
+            <div id="task-inputs"></div>
+            <details id="task-rounds"><summary>查看每轮对话与执行记录</summary><ol id="task-turns"></ol></details>
+            <div class="row spread task-manage">
+              <span class="hint">回看旧版不会再次调用模型或提交工单。</span>
+              <div class="row">
+                <button type="button" id="cancel-task" class="text-button">取消任务</button>
+                <button type="button" id="delete-task" class="text-button caution">删除记录</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="intent-question" role="status" tabindex="-1" hidden></div>
+        <textarea id="goal" rows="2" maxlength="500" required aria-label="任务目标" placeholder="描述要解决的问题，例如，比较各区域销售额和毛利率"></textarea>
+        <div class="row spread" id="task-toolbar">
+          <div class="row options">
+            <select aria-label="协作引擎" id="engine">
+              <option value="model">DeepSeek API</option><option value="rules">仅用规则</option>
+            </select>
+            <input type="file" id="task-file" accept=".csv,text/csv" hidden>
+            <button id="attach" type="button" class="file-action"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 12-8 8a6 6 0 1 1-8.5-8.5l9-9a4 4 0 1 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8L15 6"/></svg><span>导入订单 CSV</span></button>
+            <button type="button" id="detach" class="text-button" hidden>移除</button>
+          </div>
+          <button class="primary" id="start-task" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 21 3M21 3l-5 18-5-8-8-5z"/></svg><span>开始协作</span></button>
+          <button class="secondary" id="stop-task" type="button" hidden>暂停协作</button>
+        </div>
+      </form>
+      <div class="row" id="presets" aria-label="用示例填入任务">
+        <span class="hint">填入示例</span>
+        <button type="button" data-replay="agent-observation">5 月毛利率</button>
+        <button type="button" data-replay="agent-year">全年毛利率</button>
+        <button type="button" data-replay="agent-demo">区域经营诊断</button><button type="button">新员工领电脑</button>
+        <button type="button">出差申请</button><button type="button">设备报修</button>
+        <button type="button">查报销期限</button><button type="button">三指标对比</button>
+        <a id="goto-audit" href="#audit">上传单据预审<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      </div>
+      <p id="api-note" class="hint">开始协作时，任务文本和制度摘要会发送至 DeepSeek。订单明细仅在本机计算。</p>
+      <p id="run-status" role="status" class="status"></p>
+      <section class="suggestions" id="task-suggestions" hidden aria-label="待确认的个人偏好"></section>
+      <div id="flow-panel" class="panel">
+        <div class="row spread graph-heading">
+          <div class="row"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>协作过程</h2><span id="run-meta"></span></div>
+          <div class="row">
+          <button id="replay" type="button" class="text-button" hidden>回放过程</button>
+          <div class="switcher" aria-label="查看执行过程">
+            <button id="map-tab" type="button" aria-pressed="true">协作图</button>
+            <button id="log-tab" type="button" aria-pressed="false">时间线</button>
+            <button id="eval-tab" type="button" aria-pressed="false" aria-controls="agent-evaluation">效果评测</button>
+          </div>
+          </div>
+        </div>
+        <section id="agent-evaluation" aria-labelledby="eval-title" hidden>
+          <div class="row spread eval-heading">
+            <h3 id="eval-title">重规划效果评测</h3>
+            <div class="row">
+              <button type="button" class="text-button" id="eval-save" hidden>导出结果</button>
+              <button type="button" class="secondary" id="eval-refresh">重新评测</button>
+            </div>
+          </div>
+          <p id="eval-status" role="status"></p>
+          <div id="eval-comparison"></div>
+          <div id="eval-results" hidden>
+            <div class="row spread">
+              <h4 id="eval-score"></h4>
+              <select aria-label="筛选评测场景" id="eval-filter">
+                <option value="all">全部场景</option>
+                <option value="check">应追加</option>
+                <option value="keep">应保持原计划</option>
+                <option value="failed">未通过</option>
+              </select>
+            </div>
+            <div id="eval-cases"></div>
+            <p class="hint" id="eval-context"></p>
+          </div>
+        </section>
+        <div id="plan-strip" hidden>
+          <button type="button" id="plan-overview" aria-controls="inspector"></button>
+          <select id="plan-version" aria-label="查看调整前后的计划" hidden></select>
+          <button type="button" id="plan-change" aria-controls="inspector" hidden></button>
+          <span id="plan-usage"></span>
+        </div>
+        <div class="stage">
+          <div id="map" aria-label="运行路径，选择节点查看详情">
+            <svg id="edges" aria-hidden="true"></svg>
+          </div>
+          <div id="timeline" hidden></div>
+          <button type="button" id="inspect-toggle" aria-controls="inspector" aria-expanded="false">查看节点详情</button>
+          <aside id="inspector" aria-label="节点详情" aria-live="polite"></aside>
+        </div>
+      </div>
+      <section id="deliverable" class="panel stack" hidden aria-label="任务结果"></section>
+      <div class="row spread footnote">
+        <span id="engine-note">示例使用模拟订单和制度。任务与执行记录保存在本机，建单前需人工确认。</span>
+        <a href="/business/sample.csv" download>下载订单示例</a>
+      </div>
+    </section>
+    <!-- office:audit -->
+    <!-- office:analytics -->
+    <!-- office:guides -->
+    <!-- office:desk -->
+    <section id="knowledge" class="workspace" aria-label="知识问答" hidden>
+    <aside class="sidebar" aria-label="知识库资料">
+      <section class="panel conversation-nav">
+        <button id="archive-button" class="archive-nav-button full" type="button" aria-controls="archive-view" aria-pressed="false">已归档会话</button>
+      </section>
+      <section class="panel">
+        <h2>把资料放进知识库</h2>
+        <p class="muted">上传完成后，即可针对文档内容提问。</p>
+        <form id="upload-form">
+          <label class="file-label" for="document-file">选择文档（可多选）</label>
+          <input id="document-file" name="file" type="file" accept=".pdf,.docx,.txt" multiple required aria-describedby="file-help">
+          <p id="file-help" class="hint">支持文字型 PDF、DOCX、TXT，每个文件默认最大 10 MiB。多份文件逐个入库，单个失败不影响其余文件。扫描 PDF 需先进行 OCR。</p>
+          <button id="upload-button" class="primary full" type="submit">上传并入库</button>
+        </form>
+        <p id="upload-status" class="status" role="status"></p>
+        <ol id="upload-results" class="upload-results" aria-label="文件上传结果"></ol>
+      </section>
+      <section class="panel documents-panel" aria-labelledby="documents-heading">
+        <div class="section-heading"><h2 id="documents-heading">已入库文档 <span id="document-count" class="count">0</span></h2><button id="refresh-button" class="text-button" type="button">刷新</button></div>
+        <p id="documents-status" class="status" role="status">正在读取文档列表…</p>
+        <p class="hint">勾选可限定查询范围；不勾选时可查询全库。</p>
+        <ul id="document-list" class="document-list"></ul>
+      </section>
+    </aside>
+    <div class="main-column">
+      <section id="archive-view" class="panel" aria-labelledby="archive-heading" hidden>
+        <div class="section-heading"><h2 id="archive-heading">已归档会话</h2><button id="back-to-conversation" class="text-button" type="button">返回对话</button></div>
+        <p class="hint">归档会保留消息和引用。可查看、恢复会话，或勾选一条或多条永久删除。</p>
+        <div class="archive-toolbar">
+          <label class="archive-select-label"><input id="archive-select-all" type="checkbox"> 全选</label>
+          <button id="delete-archived-button" class="danger-button" type="button" disabled>删除选中（0）</button>
+        </div>
+        <p id="archive-status" class="status" role="status"></p>
+        <ul id="archive-list" class="archive-list"></ul>
+      </section>
+      <div id="conversation-view" class="conversation-view">
+      <section class="panel question-panel" aria-labelledby="question-heading">
+        <h1 id="question-heading">知识问答</h1>
+        <button id="new-conversation-button" class="text-button" type="button">新会话</button>
+        <div id="archived-notice" class="archived-notice" hidden>
+          <p class="hint">此会话已归档，可查看历史消息和引用；恢复后可继续提问。</p>
+          <button id="restore-conversation-button" class="text-button" type="button">恢复并继续会话</button>
+        </div>
+        <p class="muted">从已上传的资料中寻找答案，并回到原文核对。</p>
+        <form id="ask-form">
+          <label for="question">你想了解什么？</label>
+          <textarea id="question" name="question" rows="4" maxlength="2000" required placeholder="例如：一类地区出差每天伙食补助费多少钱？"></textarea>
+          <div class="ask-actions"><span class="hint">仅依据知识库回答，依据不足时明确拒答。</span><button id="ask-button" class="primary" type="submit">查找答案</button></div>
+        </form>
+        <p id="ask-status" class="status" role="status"></p>
+        <section class="suggestions" id="qa-suggestions" hidden aria-label="待确认的个人偏好"></section>
+      </section>
+      <section id="result" class="panel result-panel" aria-labelledby="answer-heading" aria-busy="false">
+        <div class="section-heading"><h2 id="answer-heading">回答</h2><span id="answer-state" class="badge">等待提问</span></div>
+        <p id="answer" class="answer empty">答案会出现在这里。你可以在下方查看引用文档、位置与原文。</p>
+        <div id="answer-memory"></div>
+        <button id="query-handoff" class="secondary" type="button" hidden>转给服务台</button>
+        <div id="sources-section" hidden>
+          <div class="sources-heading"><h3>引用原文</h3><span class="hint">请逐条核对答案与依据</span></div>
+          <div id="sources" class="sources"></div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="history-heading">
+        <h2 id="history-heading">近期对话</h2>
+        <p id="conversation-status" class="hint" role="status">新会话，可连续追问。</p>
+        <button id="older-turns" class="text-button" type="button" hidden>加载更早的对话</button>
+        <div id="conversation-history"></div>
+      </section>
+      <p class="privacy-note">对话保存在本机。连续提问时，当前问题、最近最多 6 轮用户问题、精简上下文、文档目录及本轮命中原文会发送至 DeepSeek。请使用模拟或获准外发的资料。</p>
+      </div>
+    </div>
+    <aside class="panel history-sidebar" aria-labelledby="sessions-heading">
+      <div class="section-heading"><h2 id="sessions-heading">历史会话</h2><button id="refresh-conversations-button" class="text-button" type="button">刷新</button></div>
+      <p class="hint">点击继续会话，也可归档或删除。</p>
+      <p id="sessions-status" class="status" role="status"></p>
+      <ul id="session-list" class="session-list"></ul>
+    </aside>
+    </section>
+  </main>
+  <dialog id="personal-memory" aria-labelledby="personal-title">
+    <div class="row spread">
+      <h2 id="personal-title">记忆管理</h2>
+      <button id="memory-close" type="button" class="text-button">关闭</button>
+    </div>
+    <p class="hint">逐条保存后，偏好从下次相关对话开始生效。本轮要求优先，预算、职级和文件内容只留在原任务。</p>
+    <div id="memory-list"></div>
+    <p class="status" id="memory-status" role="status"></p>
+    <p class="hint">也可以对助手说“以后先说谁审批，答复尽量简短”。候选只在内存中保留 30 分钟。</p>
+  </dialog>
+</body>
+</html>

@@ -201,7 +201,9 @@ class TaskStore:
             check_version(task, version)
             if task["state"] in ("running", "submitting"):
                 raise HTTPException(409, "请等待运行结束或暂停后再删除。")
+            runs = [r[0] for r in db.execute("SELECT id FROM work_runs WHERE task_id=?", (task_id,))]
             db.execute("DELETE FROM work_tasks WHERE id=?", (task_id,))
+            return runs
 
     def reserve_submission(self, task_id, version, draft: Draft):
         """冻结用户确认的内容。确认期间不接受新条件，失败后仅允许重试同一版本、同一草稿。"""

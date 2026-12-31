@@ -28,7 +28,7 @@
     pending.delete(id);
     if (!list.childElementCount) {
       const root = $(item.area + "-suggestions");
-      root.querySelector("h3").textContent = "已处理本轮偏好";
+      root.querySelector("h3").textContent = "已处理本轮记忆";
       root.querySelector(".hint").hidden = true;
     }
   }
@@ -87,12 +87,13 @@
     }
   }
   $("open-memory").onclick = async () => {
+    memory.switchPane(false);
     dialog.showModal();
     $("memory-list").replaceChildren();
     showStatus($("memory-status"), "正在读取已确认的偏好…");
     try {
       await memory.refresh();
-      showStatus($("memory-status"), "");
+      if (!$("pref-pane").hidden) showStatus($("memory-status"), "");
       renderPreferences();
     } catch (error) { showStatus($("memory-status"), error.message, true); }
   };
@@ -112,11 +113,17 @@
     status.setAttribute("role","status");
     memory.clear(area);
     root.hidden = false;
-    root.append(el("h3","以后也这样回答吗？"), el("p","只会保存你逐条确认的偏好。未确认的候选 30 分钟后失效。","hint"),rows,status);
+    root.append(el("h3","保存为个人记忆？"), el("p","确认后才会跨会话使用。未确认的候选 30 分钟后失效。","hint"),rows,status);
     try {
       await memory.refresh();
       if (!root.contains(rows)) return;
       for (const item of candidates) {
+        if (item.kind) {
+          const row = memory.candidate(item, status, () => removeProposal(item.id));
+          rows.append(row);
+          pending.set(item.id, {...item, row, area});
+          continue;
+        }
         const spec = catalog[item.key];
         if (!spec || spec.version !== item.version) continue;
         const row = el("div", "", "preference-line");
@@ -182,12 +189,18 @@
       if (!region && !department && !period) field(list,"筛选条件","全部订单");
     }
     if (!list.childElementCount) field(list,"任务内容",snapshot.goal);
+    const point = snapshot.checkpoint;
+    if (point?.id) {
+      const count = point.verified?.length;
+      field(list,"LangGraph", "线程 " + point.thread_id.slice(0,8) + " · 检查点 " + point.id.slice(-8),
+        count ? "已核对上轮 " + count + " 个节点" : "已保存 " + point.completed.length + " 个节点");
+    }
     for (const [key,value] of Object.entries({...snapshot.preferences,...snapshot.overrides})) {
       field(list,"展示偏好",memory.describe(key, value),snapshot.overrides?.[key] ? "本轮要求" : "已确认偏好");
     }
     return list;
   };
-  memory.answer = data => {
+  memory.answer = (data, conversationId) => {
     const root = $("answer-memory");
     root.replaceChildren();
     if (!data) return;
@@ -200,8 +213,10 @@
     field(list, "适用条件", data.conditions?.filter(c => !data.negative?.includes(c)).join("、"));
     field(list, "排除条件", data.negative?.join("、"));
     field(list, "计量单位", data.unit);
-    field(list, "答复详略", data.style);
+    field(list, "答复详略", data.style, data.style_source);
     field(list, "待澄清", data.clarification);
+    memory.trace(block, data.recall);
+    if (data.version && conversationId) memory.fromQuestion(block, conversationId, data.version);
     block.append(el("p","以上用于理解问题，回答依据请查看引用原文。","hint"));
     root.append(block);
   };

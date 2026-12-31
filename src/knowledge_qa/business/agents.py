@@ -21,6 +21,7 @@ from knowledge_qa.core.deepseek_circuit import DeepSeekCircuit
 from .decision import Decision
 from .insights import analysis_review, diagnose, report, verify_scope
 from .intents import Clarify, interpret, route_hint
+from .long_memory import RecallUse
 from .planning import (
     CHECKS,
     Budget,
@@ -209,10 +210,18 @@ async def review(decision, goal, route, graph, results):
     }
 
 
+NOTE_AGENTS = {"guide", "metric", "review"}
+
+
 def input_signature(node, goal, execution, orders, keys):
     """指纹只在同任务内匹配。指标顺序改变仍可复用，任意上游条件变化都使下游失效。"""
     snapshot = execution.snapshot
     scope = [node.agent, node.metric, snapshot["route"], snapshot["policy"], [keys[d] for d in node.deps]]
+    if node.agent in NOTE_AGENTS and snapshot.get("use_model") and snapshot.get("recall"):
+        hits = snapshot["recall"]["hits"]
+        _, authorized = execution.notebook.payload(hits)
+        if authorized:
+            scope.append([(h["id"], h["version"]) for h in hits if h["id"] in authorized])
     if node.agent == "policy":
         scope.append(execution.policy_query)
     elif node.agent == "guide":
@@ -312,6 +321,10 @@ async def collaborate(settings, goal, content=None, use_model=True, *, execution
         return dict(run=run_id, node=node, state=state, elapsed=now, usage=budget.summary(), **payload)
 
     def done(node, decision, **payload):
+        if decision.note_use:
+            payload["recall"] = decision.note_use.trace
+            if decision.tokens:
+                payload["recall"]["total_tokens"] = decision.tokens
         return event(
             node,
             "done",
@@ -326,6 +339,8 @@ async def collaborate(settings, goal, content=None, use_model=True, *, execution
 
     async def worker(node):
         decision = Decision(settings, use_model, budget, circuit=circuit)
+        if execution and node.agent in NOTE_AGENTS and execution.snapshot.get("recall"):
+            decision.note_use = RecallUse(execution.notebook, execution.snapshot["recall"]["hits"])
         output = await run_node(
             node, decision, graph, goal, route, orders, execution, results, checkpoints.get(node.id)
         )
@@ -390,7 +405,7 @@ async def collaborate(settings, goal, content=None, use_model=True, *, execution
             if execution
             else reading.describe("message", {"goal": goal}),
         )
-        async with aclosing(schedule(graph, worker, budget, end)) as stream:
+        async with aclosing(schedule(graph, worker, budget, end, execution=execution)) as stream:
             async for node, pair in stream:
                 key = node.id
                 if pair is None:

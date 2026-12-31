@@ -1,6 +1,7 @@
 """执行生命周期独立于读取 NDJSON 的连接。每个进程最多有一个活跃调度器。"""
 
 import asyncio
+import json
 import logging
 import sqlite3
 from copy import deepcopy
@@ -11,6 +12,7 @@ from fastapi import HTTPException
 from ..agents import SCENARIOS, Decision, collaborate, route_options
 from ..analytics import SAMPLE, AnalysisError
 from ..preferences import fallback_for, options_for, select_signals
+from ..scheduler import workflow
 from .context import guide_fields, policy_version
 
 LOG = logging.getLogger(__name__)
@@ -23,6 +25,12 @@ async def suggest(settings, use_model, text, signals, *, circuit):
     return select_signals(signals, choice), decision
 
 
+def receipt(event):
+    # 比对写入业务库的实际结果。运行耗时和事件序号不参与。
+    fields = {k: event.get(k) for k in ("node", "signature", "agent", "summary", "tool", "data")}
+    return sha256(json.dumps(fields, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
 class Execution:
     def __init__(self, task, previous, operation, original, signals):
         self.id = task["run_id"]
@@ -33,6 +41,29 @@ class Execution:
         self.signals = signals
         self.selections = {}
         self.reused = {}
+        self.workflow = None
+        self.receipts = {}
+        self.verified = set()
+        self.verified_reuse = set()
+        self.notebook = None
+
+    async def restore(self, saver):
+        self.snapshot["checkpoint"] = {"thread_id": self.id}
+        if not self.previous:
+            return
+        source = self.previous["run_id"]
+        saved, receipts = await saver.progress(source)
+        if not saved:
+            return
+        for event in self.previous["events"]:
+            key = event["node"]
+            if event["state"] == "done" and key in receipts:
+                if receipt(event) != receipts[key]:
+                    raise AnalysisError("检查点与节点结果不一致，请新建任务。")
+                self.verified.add(key)
+        self.snapshot["checkpoint"].update(
+            parent=source, parent_checkpoint=saved, verified=sorted(self.verified)
+        )
 
     @property
     def policy_query(self):
@@ -100,6 +131,8 @@ class Execution:
         if node.agent == "guide" and checkpoint["data"].get("values") != self.fields:
             return None
         self.reused[node.id] = checkpoint["version"]
+        if checkpoint["node"] in self.verified:
+            self.verified_reuse.add(node.id)
         return {k: deepcopy(checkpoint[k]) for k in ("tool", "summary", "data")}
 
     def prior_decision(self, trigger, graph, signal):
@@ -178,6 +211,10 @@ class Execution:
         snap = self.snapshot
         node = event["node"]
         agent = event.get("agent", node)
+        if "recall" in event:
+            title = next((n["name"] for n in snap["plan"]["nodes"] if n["id"] == node), node)
+            info = {k: v for k, v in event["recall"].items() if k != "hits"}
+            snap["recall"]["nodes"][node] = {**info, "title": title}
         if "graph" in event:
             snap["plan"] = event["graph"]
         if "usage" in event:
@@ -185,6 +222,8 @@ class Execution:
         if node in self.reused and event["state"] in ("running", "done"):
             event["reused"] = True
             event["from_version"] = self.reused[node]
+            if node in self.verified_reuse:
+                event["checkpoint_verified"] = True
             if agent == "metric":
                 event["reason"] = "原表与指标口径一致，已在本机核对汇总。"
             elif node == "plan":
@@ -229,6 +268,9 @@ class Execution:
         if snap["route"] == "经营分析" and "data" in event:
             event["data"] = {k: v for k, v in event["data"].items() if k != "rows"}
 
+        if event["state"] == "done" and event.get("signature"):
+            self.receipts[node] = receipt(event)
+
     def result_state(self, event):
         if event["state"] == "error":
             return "failed"
@@ -242,7 +284,10 @@ class Execution:
 
 
 class Runner:
-    def __init__(self, settings, store, preferences, *, circuit):
+    def __init__(self, settings, store, preferences, *, circuit, saver, notebook):
+        self.saver = saver
+        self.notebook = notebook
+        self.workflow = workflow(saver, notebook.store)
         self.settings = settings
         self.circuit = circuit
         self.store = store
@@ -252,6 +297,8 @@ class Runner:
 
     def launch(self, task, previous, operation, original, signals, content):
         ctx = Execution(task, previous, operation, original, signals)
+        ctx.workflow = self.workflow
+        ctx.notebook = self.notebook
         job = asyncio.create_task(self._execute(task, ctx, content))
         self.active[ctx.id] = job
         job.add_done_callback(lambda _: self.active.pop(ctx.id, None))
@@ -273,19 +320,23 @@ class Runner:
             self.settings, snap["goal"], content, snap["use_model"], execution=ctx, circuit=self.circuit
         )
         try:
+            await ctx.restore(self.saver)
             async for event in stream:
                 ctx.decorate(event)
+                if event["node"] in {"answer", "human", "run"}:
+                    checkpoint, receipts = await self.saver.progress(ctx.id)
+                    snap["checkpoint"].update(id=checkpoint, completed=sorted(receipts))
                 if not await asyncio.to_thread(self.store.record, task, event, ctx.result_state(event)):
                     break
                 if ctx.selections and event["node"] == "plan" and event["state"] == "done":
                     source = f"智能体协作 · 第 {snap['turn']} 轮 · " + event["engine"]
                     items = self.preferences.propose(ctx.selections, source)
-                    self.candidates[ctx.id] = [r["id"] for r in items]
-                    if len(self.candidates) > 100:
-                        self.candidates.pop(next(iter(self.candidates)))
+                    self.remember_candidates(ctx.id, items)
         except asyncio.CancelledError:
             await asyncio.to_thread(self._end, task, "执行已中断，可从最近检查点继续。", "interrupted")
             raise
+        except AnalysisError as exc:
+            await asyncio.to_thread(self._end, task, str(exc), "failed")
         except Exception as exc:  # noqa: BLE001 - 后台任务异常必须落终态，不记录用户输入。
             LOG.warning("任务未完成，异常类型 %s", type(exc).__name__)
             msg = exc.detail if isinstance(exc, HTTPException) else "执行中断，请核对文件与条件后重试。"
@@ -299,5 +350,20 @@ class Runner:
         except sqlite3.Error:
             LOG.warning("无法写入执行终态。")
 
+    async def forget(self, task_id, version):
+        runs = await asyncio.to_thread(self.store.remove, task_id, version)
+        for key in runs:
+            if job := self.active.get(key):
+                job.cancel()
+                await asyncio.gather(job, return_exceptions=True)
+            await self.saver.adelete_thread(key)
+            self.candidates.pop(key, None)
+
+    def remember_candidates(self, run_id, items):
+        self.candidates.setdefault(run_id, []).extend(r["id"] for r in items)
+        if len(self.candidates) > 100:
+            self.candidates.pop(next(iter(self.candidates)))
+
     def proposals(self, run_id):
-        return self.preferences.pending_items(self.candidates.get(run_id, []))
+        ids = self.candidates.get(run_id, [])
+        return self.preferences.pending_items(ids) + (self.notebook.candidates(ids) if ids else [])

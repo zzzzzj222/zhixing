@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from knowledge_qa.business.agents import collaborate
 from knowledge_qa.business.analytics import MAX_BYTES
 from knowledge_qa.business.evaluation import benchmark
+from knowledge_qa.business.long_memory import split_note
 
 router = APIRouter(prefix="/business", tags=["智能体协作"])
 
@@ -31,6 +32,8 @@ async def run(request: Request, goal: str = Form(..., max_length=500), use_model
               file: UploadFile | None = None):
     if not goal.strip():
         raise HTTPException(422, "请输入协作任务。")
+    if "记住" in goal and split_note(goal.strip())[1]:
+        raise HTTPException(422, "请在连续协作任务中逐条确认记忆。")
     content = None
     if file:
         if not (file.filename or "").lower().endswith(".csv"):

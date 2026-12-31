@@ -17,6 +17,7 @@ from knowledge_qa.business.analytics import (
     analyze_plan,
 )
 from knowledge_qa.business.intents import Clarify
+from knowledge_qa.business.long_memory import split_note
 from knowledge_qa.business.preferences import (
     SENSITIVE,
     PreferenceChange,
@@ -81,12 +82,22 @@ async def advance(
         check_version(previous, version)
     elif version is not None:
         raise HTTPException(422, "请指定要继续的任务。")
+    notes = []
+    if operation in {"message", "preview"}:
+        text, note = split_note(text)
+        if note:
+            notes = app.notebook.propose(note, "智能体协作")
+            if not text:
+                return {
+                    "candidates": notes, "only_preferences": True, "tokens": 0,
+                    "notice": "确认后才会在其他会话中召回。" if notes else "已保存相同内容。",
+                }
     message, signals = preference_request(text)
     if not message and signals and operation == "message":
         chosen, decision = await suggest(app.settings, use_model, text, signals, circuit=app.model.circuit)
         proposals = app.preferences.propose(chosen, "协作偏好 · " + decision.engine)
         return {
-            "candidates": proposals,
+            "candidates": proposals + notes,
             "only_preferences": True,
             "notice": decision.notice,
             "tokens": decision.tokens,
@@ -106,7 +117,14 @@ async def advance(
     except AnalysisError as exc:
         raise HTTPException(422, str(exc)) from None
     stored = message or {"apply": "采用试算", "discard": "保留原方案", "resume": "继续执行"}[op]
+    snapshot.pop("checkpoint", None)
+    snapshot.pop("recall", None)
+    hits = await asyncio.to_thread(app.notebook.recall, snapshot["route"] + " " + snapshot["goal"])
+    if hits:
+        snapshot["recall"] = {"hits": hits, "nodes": {}}
     task = app.tasks.start(previous, snapshot, stored, op)
+    if notes:
+        app.runner.remember_candidates(task["run_id"], notes)
     app.runner.launch(task, previous, op, text, signals, content)
     return task
 
@@ -173,8 +191,8 @@ async def control(request: Request, task_id: str, body: Control):
 
 
 @router.delete("/tasks/{task_id}", status_code=204)
-def remove(request: Request, task_id: str, version: int = Query(..., ge=1)):
-    request.app.state.tasks.remove(task_id, version)
+async def remove(request: Request, task_id: str, version: int = Query(..., ge=1)):
+    await request.app.state.runner.forget(task_id, version)
 
 
 class Submission(BaseModel):

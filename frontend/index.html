@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/static/agent-graph.css">
   <script src="/static/app.js" defer></script>
   <script src="/static/memory.js" defer></script>
+  <script src="/static/notes.js" defer></script>
   <script src="/static/agent-graph.js" defer></script>
   <script src="/static/agent-evaluation.js" defer></script>
   <script src="/static/office.js" defer></script>
@@ -101,7 +102,7 @@
       </div>
       <p id="api-note" class="hint">开始协作时，任务文本和制度摘要会发送至 DeepSeek。订单明细仅在本机计算。</p>
       <p id="run-status" role="status" class="status"></p>
-      <section class="suggestions" id="task-suggestions" hidden aria-label="待确认的个人偏好"></section>
+      <section class="suggestions" id="task-suggestions" hidden aria-label="待确认的个人记忆"></section>
       <div id="flow-panel" class="panel">
         <div class="row spread graph-heading">
           <div class="row"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg>协作过程</h2><span id="run-meta"></span></div>
@@ -213,7 +214,7 @@
           <div class="ask-actions"><span class="hint">仅依据知识库回答，依据不足时明确拒答。</span><button id="ask-button" class="primary" type="submit">查找答案</button></div>
         </form>
         <p id="ask-status" class="status" role="status"></p>
-        <section class="suggestions" id="qa-suggestions" hidden aria-label="待确认的个人偏好"></section>
+        <section class="suggestions" id="qa-suggestions" hidden aria-label="待确认的个人记忆"></section>
       </section>
       <section id="result" class="panel result-panel" aria-labelledby="answer-heading" aria-busy="false">
         <div class="section-heading"><h2 id="answer-heading">回答</h2><span id="answer-state" class="badge">等待提问</span></div>
@@ -247,10 +248,20 @@
       <h2 id="personal-title">记忆管理</h2>
       <button id="memory-close" type="button" class="text-button">关闭</button>
     </div>
-    <p class="hint">逐条保存后，偏好从下次相关对话开始生效。本轮要求优先，预算、职级和文件内容只留在原任务。</p>
-    <div id="memory-list"></div>
+    <div class="memory-switch" role="group" aria-label="记忆类型">
+      <button id="pref-tab" type="button" aria-pressed="true" aria-controls="pref-pane">展示偏好</button>
+      <button id="note-tab" type="button" aria-pressed="false" aria-controls="note-pane">事实与经验</button>
+    </div>
+    <div id="pref-pane">
+      <p class="hint">确认后从下次相关对话生效。本轮要求优先，预算、职级和文件内容只留在原任务。</p>
+      <div id="memory-list"></div>
+      <p class="hint">试着说“以后先说谁审批，答复尽量简短”。候选保留 30 分钟。</p>
+    </div>
+    <div id="note-pane" hidden>
+      <p class="hint">默认仅在本机匹配。逐条允许后，相关内容才会随请求发给 DeepSeek。</p>
+      <div id="note-content"></div>
+    </div>
     <p class="status" id="memory-status" role="status"></p>
-    <p class="hint">也可以对助手说“以后先说谁审批，答复尽量简短”。候选只在内存中保留 30 分钟。</p>
   </dialog>
 </body>
 </html>

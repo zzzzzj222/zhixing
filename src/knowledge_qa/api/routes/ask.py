@@ -4,6 +4,7 @@ from uuid import UUID
 import httpx
 from fastapi import APIRouter, HTTPException, Query, Request
 
+from knowledge_qa.business.long_memory import split_note
 from knowledge_qa.qa.conversation import answer_in_conversation
 from knowledge_qa.qa.providers.deepseek import DeepSeekRejected, MissingAPIKey
 from knowledge_qa.qa.service import answer_question
@@ -104,10 +105,24 @@ def ask(body: AskRequest, request: Request):
                 raise ConversationConflict()
         if body.document_ids and not set(body.document_ids) <= {d.document_id for d in state.store.documents()}:
             raise HTTPException(422, "选定文档不在当前知识库中，请刷新文档列表")
+        question, note = split_note(body.question.strip())
+        candidates = []
+        if note:
+            if question and not conversation:
+                raise HTTPException(422, "请在会话中同时提交记忆和问题。")
+            candidates = state.notebook.propose(note, "知识问答")
+            if not question:
+                return AskResponse(answer="确认后才会在其他会话中召回。" if candidates else "已保存相同内容。",
+                                   answerable=False, sources=[], preferences_only=True, candidates=candidates)
+            body = body.model_copy(update={"question": question})
         if conversation is not None:
-            return answer_in_conversation(body, conversation, state.settings, state.embedder,
+            result = answer_in_conversation(body, conversation, state.settings, state.embedder,
                                           state.store, state.model, state.conversations, state.reranker,
-                                          preferences=state.preferences)
+                                          preferences=state.preferences, notebook=state.notebook)
+            if note and result.memory is not None:
+                result.memory["display_question"] = question
+            result.candidates.extend(candidates)
+            return result
         scope = {"document_ids": list(dict.fromkeys(body.document_ids))} if body.document_ids else {}
         if len(scope.get("document_ids", [])) > body.top_k:
             raise HTTPException(422, "选定文档数超过证据预算，请缩小范围或分批提问")

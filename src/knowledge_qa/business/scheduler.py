@@ -4,7 +4,9 @@ import asyncio
 from contextlib import aclosing, asynccontextmanager
 from functools import cache
 
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.config import get_stream_writer
+from langgraph.constants import END
 from langgraph.errors import NodeCancelledError
 from langgraph.func import entrypoint, task
 from langgraph.runtime import Runtime
@@ -44,6 +46,7 @@ class _Run:
         self.active = 0
         self.failed = False
         self.pending = {}
+        self.receipts = {}
 
     async def publish(self, node, output):
         # 只发送 ID。等消费方完成事件记录、检查点写入和可能的重规划。
@@ -74,8 +77,27 @@ class _Run:
                 self.active -= 1
 
 
-@entrypoint(context_schema=_Run)
-async def execute_plan(keys: list[str], runtime: Runtime[_Run]):
+class TaskSaver(AsyncSqliteSaver):
+    """故障详情只在业务层处理，检查点保留通用错误标识。"""
+
+    async def aput_writes(self, config, writes, task_id, task_path=""):
+        safe = [(k, "failed" if k == "__error__" or isinstance(v, BaseException) else v) for k, v in writes]
+        await super().aput_writes(config, safe, task_id, task_path)
+
+    async def progress(self, thread_id):
+        state = await self.aget_tuple({"configurable": {"thread_id": thread_id}})
+        if not state:
+            return None, {}
+        completed = state.checkpoint["channel_values"].get(END, {})
+        # Functional API 的未完成执行把已经返回的工作单元保存在 pending_writes。
+        receipts = dict(completed.get("receipts", {})) if isinstance(completed, dict) else {}
+        for _, _, result in state.pending_writes or ():
+            if isinstance(result, dict) and result.get("receipt"):
+                receipts[result["node"]] = result["receipt"]
+        return state.checkpoint["id"], receipts
+
+
+async def _execute_plan(keys: list[str], runtime: Runtime[_Run]):
     run = runtime.context
 
     @cache
@@ -90,12 +112,13 @@ async def execute_plan(keys: list[str], runtime: Runtime[_Run]):
                     break
                 # 上游触发扩图时，等待新版计划中新增的直接依赖。
                 node = run.nodes[key]
-            return await run.execute(node)
+            added = await run.execute(node)
+            return {"added": added, "node": key, "receipt": run.receipts.get(key)}
 
         return execute()
 
     async def branch(key):
-        added = await invoke(key)
+        added = (await invoke(key))["added"]
         if added:
             await asyncio.gather(*(branch(k) for k in added))
 
@@ -106,11 +129,25 @@ async def execute_plan(keys: list[str], runtime: Runtime[_Run]):
             # 工具自身取消由 LangGraph 转为节点错误。外部暂停仍向上传递 CancelledError。
             raise AnalysisError("执行节点已中断，请从最近检查点继续。") from exc
 
+    return {"receipts": dict(run.receipts)}
 
-async def schedule(plan, worker, budget, end):
+
+def workflow(checkpointer=None, store=None):
+    return entrypoint(context_schema=_Run, checkpointer=checkpointer, store=store)(_execute_plan)
+
+
+execute_plan = workflow()
+
+
+async def schedule(plan, worker, budget, end, *, execution=None):
     """将 LangGraph 自定义事件转成已有的 (节点, 结果或 None) 事件流。"""
     run = _Run(plan, worker, budget, end)
-    events = execute_plan.astream(list(run.nodes), context=run, stream_mode="custom")
+    graph, config = execute_plan, None
+    if execution and execution.workflow:
+        graph = execution.workflow
+        run.receipts = execution.receipts
+        config = {"configurable": {"thread_id": execution.id}}
+    events = graph.astream(list(run.nodes), config=config, context=run, stream_mode="custom")
     async with aclosing(events):
         while True:
             # 禁止环境变量隐式开启云端追踪。上下文不能跨 yield 泄漏到调用方。

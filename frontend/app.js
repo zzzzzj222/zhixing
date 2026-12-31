@@ -59,7 +59,7 @@ function saveConversationId() {
 }
 
 function renderAnswer(result, question = "") {
-  globalThis.workMemory?.answer(result.memory);
+  globalThis.workMemory?.answer(result.memory, conversationId);
   answer.dataset.question = question;
   answer.textContent = result.answer;
   answer.classList.remove("empty");
@@ -439,19 +439,22 @@ askForm.addEventListener("submit", async (event) => {
     });
     await globalThis.workMemory?.propose("qa",result.candidates);
     if (result.preferences_only) {
+      questionInput.value = "";
       if (turns.length) renderAnswer(turns.at(-1).response,turns.at(-1).question);
       else {
-        answer.textContent = "本次只处理偏好。可以继续提问。";
+        answer.textContent = "本次只处理个人记忆。可以继续提问。";
         answerState.textContent = "等待提问";
         answerState.dataset.state = "";
       }
-      showStatus(askStatus,result.candidates.length ? "请逐条核对候选偏好。" : "未发现新的偏好，可在记忆管理中调整。");
+      showStatus(askStatus,result.candidates.length ? "请逐条核对候选记忆。" : result.answer);
       return;
     }
     conversationVersion = result.memory?.version;
     totalTurns++;
-    renderAnswer(result, question);
-    turns.push({ question, response: result });
+    const displayed = result.memory?.display_question || question;
+    if (displayed !== question) questionInput.value = displayed;
+    renderAnswer(result, displayed);
+    turns.push({ question:displayed, response:{...result, candidates:[]} });
     renderHistory();
     await loadSessions();
     showStatus(askStatus, result.needs_clarification ? "请在输入框补充信息后继续提问。" : "回答完成。请结合引用原文核对内容。");

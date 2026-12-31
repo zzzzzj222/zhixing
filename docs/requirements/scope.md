@@ -30,6 +30,20 @@
 - `PUT /business/preferences/{key}` 一次只改一项。提交 `{"version":0,"confirmed":true,"value":"approval","enabled":true}`，从候选确认时再提供 `candidate`。可编辑后确认。用 `enabled=false` 停用，`value=null` 删除。版本不符或使用过期候选时返回 409。
 - `DELETE /business/preferences/candidates/{candidate}` 跳过候选。候选仅在进程内暂存，最长 30 分钟，最多 100 项，重启失效。历史快照只供回看。删除偏好会清除该值并保留版本，旧页面不能将它重新写回。
 
+### 跨会话事实与经验
+
+知识问答和连续协作支持“记住我负责新人电脑领用”“记住经验：出差前先和酒店核对开票信息”。本机规则分离明确的记忆陈述，剩余问题进入正常流程。单独的记忆请求沿用 `preferences_only` 或 `only_preferences` 返回候选，不增加问答轮次或执行任务。问答需提供会话标识才能召回个人记忆。原始业务问题、历史问答上下文仍按原有模型调用规则处理。
+
+- `GET /business/memories` 返回本机有效记录，含停用项。每个实例供本机单用户使用，最多保存 200 条。
+- `POST /business/memories` 逐条创建，示例为 `{"kind":"fact","title":"职责","text":"我负责新人电脑领用","confirmed":true}`。经验类型为 `experience`。默认启用，仅本机匹配，90 天有效。可选 `days` 为 30、90、365 或 0（长期）。候选确认时传 `candidate`。提议的保存期限与发送授权不继承旧值。
+- `PUT /business/memories/{id}` 提交完整记录字段及当前 `version`。同一主题的替换候选还要传 `replace=true`。重复正文、主题冲突和过时版本返回 409。只改变授权或启用状态不会延长有效期。
+- `DELETE /business/memories/{id}?version=1` 遗忘正文与索引。到期后下次访问自动清理。已生成的回答、任务和历史发送记录单独保留。删除原任务同时清理其检查点，已单独确认的经验继续保留。
+- `POST /business/memories/conversations/{id}/{version}` 从指定版本的用户提问提取事实。`POST /business/memories/tasks/{task_id}/{run_id}` 从完成的正式协作提取方法，不复制订单行或审批结果。两者仅返回待确认候选，30 分钟或服务重启后失效。可用 `DELETE /business/memories/candidates/{id}` 跳过。
+
+事实和经验按业务同义词与中文双字片段生成 512 维本机向量。要求有共同主题或至少两个重合片段，余弦相似度达到 0.14，最多返回 3 项。覆盖范围受词表影响。展示偏好仍按业务类型和本轮要求确定，明确要求优先。不会自动扫描全部历史内容。
+
+只有 `share=true` 的命中记录可进入问答的答案生成、办理规划、指标分析或交叉复核。记忆不会扩展证据范围、自动填表或批准工单。每次请求前重查权限，撤销只影响后续请求。`memory.recall`、`snapshot.recall` 及节点的 `recall` 显示命中原因、引用版本、实际随请求发送的编号及记忆用量。记忆用量按每个非 ASCII 字符约 1 Token、每 4 个 ASCII 字符约 1 Token 估算，重试累加。请求总量取模型返回的 usage，不重复相加。相似度只衡量相关性。
+
 ### 兼容的单次协作接口
 
 `POST /business/collaborate` 接收表单。必填 `goal` 为 1–500 字的任务目标，`file` 是可选订单 CSV，`use_model` 默认 `false`。API 默认使用规则。网页已配置密钥时可选用 DeepSeek。示例按 macOS 启动端口发送本机规则任务。

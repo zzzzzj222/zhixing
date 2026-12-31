@@ -6,6 +6,7 @@ from copy import copy
 
 from fastapi import HTTPException
 
+from knowledge_qa.business.long_memory import RecallUse
 from knowledge_qa.business.preferences import (
     CATALOG,
     SENSITIVE,
@@ -42,6 +43,7 @@ def answer_in_conversation(
     reranker: Reranker,
     *,
     preferences=None,
+    notebook=None,
 ) -> AskResponse:
     """作用：结合会话历史补全追问，必要时请求澄清，否则执行检索问答，并保存本轮上下文和回答。
     参数：body 为本轮问答请求；conversation 为当前会话；settings 为配置；embedder 为编码器；
@@ -68,14 +70,17 @@ def answer_in_conversation(
     model.preference_text = body.question if signals else ""
     model.preference_choices = {}
     style = preferences.active("length").get("length") if preferences else None
+    style_source = "已确认偏好" if style else ""
     for value, pattern in SIGNALS["length"].items():
         if re.search(pattern, question) and not re.search("不要|不用|别", question):
             style = value
+            style_source = "本轮要求"
     model.answer_style = CATALOG["length"]["options"].get(style, "")
     previous, context, history = recall(conversation, question)
     prior_question = context.question
     model.topic = {k: previous[k] for k in ("focus", "unit", "negative") if previous.get(k)}
     question, clarify = resolve_reference(question, previous)
+    model.note_use = None
     documents = store.documents()
     known_ids = {d.document_id for d in documents}
     context.selected_document_ids = body.document_ids
@@ -119,6 +124,8 @@ def answer_in_conversation(
         else:
             # 取得补全后的问题
             resolved_question = context.question
+            if notebook:
+                model.note_use = RecallUse(notebook, notebook.recall(resolved_question))
             # 调用 answer_question() 检索并生成回答，调用 append() 保存原问题、补全后的问题、回答和上下文。
             result = answer_question(
                 resolved_question,
@@ -141,6 +148,12 @@ def answer_in_conversation(
         style=model.answer_style,
         version=conversation.version + 1,
     )
+    if style_source:
+        display["style_source"] = style_source
+    if notebook:
+        use = model.note_use or RecallUse(notebook, notebook.recall(question))
+        if use.trace["hits"]:
+            display["recall"] = use.trace
     result = result.model_copy(update={"memory": display})
     conversations.append(
         conversation,

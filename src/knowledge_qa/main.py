@@ -1,7 +1,8 @@
 """ASGI 应用入口；启动时建立本地存储，模型请求按需执行。"""
 
 import hashlib
-from contextlib import asynccontextmanager
+import sqlite3
+from contextlib import asynccontextmanager, closing
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -10,7 +11,9 @@ from fastapi.staticfiles import StaticFiles
 from knowledge_qa.api.router import router
 from knowledge_qa.business.audit.ocr import BaiduOCR
 from knowledge_qa.business.audit.store import AuditError, AuditStore
+from knowledge_qa.business.long_memory import Notebook
 from knowledge_qa.business.preferences import Preferences
+from knowledge_qa.business.scheduler import TaskSaver
 from knowledge_qa.business.tasks.runner import Runner
 from knowledge_qa.business.tasks.store import TaskStore
 from knowledge_qa.business.tickets import TicketStore
@@ -21,6 +24,20 @@ from knowledge_qa.retrieval.embeddings.ollama import EmbeddingClient
 from knowledge_qa.retrieval.reranking import Reranker
 from knowledge_qa.storage.metadata.sqlite import ConversationStore
 from knowledge_qa.storage.vectors.chroma import VectorStore
+
+
+@asynccontextmanager
+async def memory_runtime(db):
+    """在独立的同目录文件里按顺序初始化检查点与 Store，旧业务库无需改表。"""
+    path = db.with_name(db.name + ".memory.sqlite3")
+    if path.is_symlink() or (path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
+        raise ValueError("长期记忆库必须使用独立的本地文件")
+    if not path.exists():
+        path.touch(mode=0o600, exist_ok=False)
+    async with TaskSaver.from_conn_string(str(path)) as saver:
+        await saver.setup()
+        with closing(sqlite3.connect(path, check_same_thread=False, isolation_level=None)) as conn:
+            yield saver, Notebook(conn)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -58,13 +75,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.preferences = Preferences(db)
         app.state.tasks = TaskStore(db)
         app.state.tasks.reconcile(app.state.tickets)
-        app.state.runner = Runner(
-            app.state.settings, app.state.tasks, app.state.preferences, circuit=app.state.model.circuit
-        )
         try:
-            yield
+            async with memory_runtime(db) as (saver, notebook):
+                app.state.notebook = notebook
+                app.state.runner = Runner(
+                    app.state.settings, app.state.tasks, app.state.preferences,
+                    circuit=app.state.model.circuit, saver=saver, notebook=notebook
+                )
+                try:
+                    yield
+                finally:
+                    await app.state.runner.close()
         finally:
-            await app.state.runner.close()
             app.state.model.client.close()
 
     app = FastAPI(title="知行 · 企业智能协作系统", version="0.1.0", lifespan=lifespan)
@@ -88,7 +110,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """作用：提供企业智能办公首页；参数：无；返回：项目 frontend 中的 HTML 文件。"""
         frontend = ROOT / "frontend"
         html = (frontend / "index.html").read_text(encoding="utf-8")
-        assets = ["style.css", "app.js", "office.css", "office.js", "memory.css", "memory.js",
+        assets = ["style.css", "app.js", "office.css", "office.js", "memory.css", "memory.js", "notes.js",
                   "agent-graph.js", "agent-graph.css"]
         tags = []
         for module in ("audit", "analytics", "guides", "desk"):

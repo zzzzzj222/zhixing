@@ -355,6 +355,11 @@
       heading.firstChild.append(el("span","模拟订单","signal-origin"));
     }
     panel.replaceChildren(heading);
+    memory.trace?.(panel, event.recall);
+    if (!event.recall && event.state === "done" && (historical || task)?.snapshot?.recall) {
+      panel.append(pair("事实与经验", "此节点未使用"));
+    }
+    if (event.checkpoint_verified) panel.append(pair("LangGraph", "已核对上轮检查点"));
     if (selected === "replan" && event.signal?.focus) return inspectDecision(panel,event);
     if (event.observation) return inspectMetric(panel,event,spec);
     if (event.engine) panel.append(pair("执行引擎", event.engine));
@@ -901,6 +906,10 @@
     $("cancel-task").hidden = !!closed();
     $("delete-task").hidden = !!historical;
     $("task-inputs").replaceChildren(memory.fields(snap));
+    memory.trace?.($("task-inputs"), snap.recall);
+    if (["ready", "answered", "done", "success"].includes(state) && !snap.trial && !snap.missing?.length) {
+      memory.fromTask?.($("task-inputs"), task.id, historical?.id || task.run_id);
+    }
     $("task-turns").replaceChildren();
     for (const turn of task.runs || []) {
       const row = el("li","","task-turn");
@@ -1070,7 +1079,7 @@
       if (response.only_preferences) {
         await memory.propose("task",response.candidates);
         showStatus($("run-status"),response.notice || (response.candidates.length ?
-          "请逐条确认偏好，任务条件保持不变。" : "没有新的偏好。可在记忆管理中查看已保存的设置。"));
+          "请逐条确认记忆，任务条件保持不变。" : "没有新的偏好。可在记忆管理中查看已保存的设置。"));
         return;
       }
       started = response;
